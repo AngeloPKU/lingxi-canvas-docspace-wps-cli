@@ -64,6 +64,7 @@
 .execution-task:focus-visible { outline: 2px solid var(--kd-color-line-public); outline-offset: 2px; border-radius: var(--kd-border-radius-middle); }
 .execution-complete .execution-process-body { margin: 8px 0 20px 44px; min-width: 0; }
 .execution-summary { min-width: 0; flex: 1 1 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: var(--kd-font-size-sub-base); line-height: var(--kd-line-height-base); color: var(--kd-color-text-secondary); }
+.execution-summary-note { color: var(--kd-color-text-disable); font-size: inherit; }
 .execution-process .steps-head { gap: 8px; }
 .execution-process .steps-head .sh-text { font-size: var(--kd-font-size-sub-base); font-weight: var(--kd-font-weight-regular); line-height: var(--kd-line-height-base); color: var(--kd-color-text-secondary); }
 .execution-process .steps-toggle { gap: 8px; }

@@ -295,7 +295,7 @@ test('online-style process keeps task timing, typed rows, live writing and both 
   await page.waitForFunction(() => !document.querySelector('.mic-btn[data-send="chat"]').disabled);
   assert.equal(await block.locator('.execution-task-label').innerText(), '任务已完成');
   assert.equal(await block.locator('.step-item').count(), 17);
-  assert.equal(await block.locator('.execution-summary').textContent(), '运行了 6 个命令，查看了 5 个文件，编辑了 1 个文件，其中调用了1次 WPS CLI');
+  assert.equal(await block.locator('.execution-summary').textContent(), '运行了 6 个命令，查看了 5 个文件，编辑了 1 个文件 | WPS CLI 搭把手，文档排版更省心');
   assert.equal(await block.locator('.execution-task').getAttribute('aria-expanded'), 'false');
   assert.equal(await block.locator('.execution-process-body').isVisible(), false);
   assert(await block.locator('.execution-capability').isVisible());
@@ -305,6 +305,13 @@ test('online-style process keeps task timing, typed rows, live writing and both 
   await block.locator('.execution-task').click();
   assert(await block.locator('.execution-process-body').isVisible());
   assert.equal(await block.locator('.execution-summary').evaluate(node => getComputedStyle(node).whiteSpace), 'nowrap');
+  const copyStyle = await block.locator('.execution-summary').evaluate(node => {
+    const stats = node.querySelector('.execution-summary-stats'), note = node.querySelector('.execution-summary-note');
+    return { statsSize: getComputedStyle(stats).fontSize, noteSize: getComputedStyle(note).fontSize, statsColor: getComputedStyle(stats).color, noteColor: getComputedStyle(note).color, statsTop: stats.getBoundingClientRect().top, noteTop: note.getBoundingClientRect().top };
+  });
+  assert.equal(copyStyle.noteSize, copyStyle.statsSize);
+  assert.notEqual(copyStyle.noteColor, copyStyle.statsColor);
+  assert.equal(copyStyle.noteTop, copyStyle.statsTop);
   assert.equal(await block.locator('.steps-head .wps-cli-provenance').isVisible(), false);
   const elapsed = await block.locator('.execution-task-elapsed').innerText();
   await page.waitForTimeout(1100);
@@ -346,7 +353,8 @@ test('completion badge counts executed WPS calls and keeps history and keyboard 
       await badge.click();
       assert(await body.isVisible(), 'The avatar badge expands the process rather than navigating to details');
       assert.equal(await page.locator('#canvas-panel').isVisible(), false);
-      assert((await page.locator('#feed .execution-summary').innerText()).endsWith('其中调用了2次 WPS CLI'));
+      assert.equal(await page.locator('#feed .execution-summary-note').innerText(), ' | WPS CLI 搭把手，文档排版更省心');
+      assert.equal(await page.locator('#feed .execution-summary-note').count(), 1);
     } else {
       await task.click(); assert(await body.isVisible());
       assert(!(await page.locator('#feed .execution-summary').innerText()).includes('WPS CLI'));
@@ -361,5 +369,6 @@ test('completion badge counts executed WPS calls and keeps history and keyboard 
     assert.equal(await task.getAttribute('aria-expanded'), 'false');
     assert.equal(await badge.evaluate(node => node.classList.contains('is-attaching')), false, 'History does not replay completion motion');
     await task.click(); assert(await body.isVisible());
+    assert.equal(await page.locator('#feed .execution-summary-note').count(), count ? 1 : 0);
   }
 });

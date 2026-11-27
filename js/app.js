@@ -1007,9 +1007,14 @@
     if (!active) {
       const text = block.querySelector('.sh-text');
       const base = text.textContent.replace(/，其中调用了\s*\d+\s*次\s*WPS CLI\s*$/, '');
-      const result = base + (count ? '，其中调用了' + count + '次 WPS CLI' : '');
-      if (text.textContent !== result) text.textContent = result;
-      if (summary.textContent !== result) summary.textContent = result;
+      const hasCompletedWps = calls.some((step) => step.state === 'done');
+      const note = hasCompletedWps ? ' | WPS CLI 搭把手，文档排版更省心' : '';
+      const result = base + note;
+      if (text.textContent !== base) text.textContent = base;
+      if (summary.textContent !== result) {
+        summary.replaceChildren(el('span', 'execution-summary-stats', base));
+        if (note) summary.appendChild(el('span', 'execution-summary-note', note));
+      }
       summary.setAttribute('aria-label', result);
     }
   }
