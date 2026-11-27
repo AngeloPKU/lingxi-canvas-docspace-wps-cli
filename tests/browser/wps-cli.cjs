@@ -97,6 +97,9 @@ test('document mini shares the WPS identity and state with the full conversation
   assert.equal(await newest.locator('.wps-cli-orbit').isVisible(), false);
   const productId = await page.locator('#feed .doc-card').last().getAttribute('data-document-id');
   assert.equal((await page.evaluate(id => Docspace.makePreviewDoc(id), productId)).sourceSessionId, 'demo');
+  const miniNote = await frame.locator('#fr-stream .execution-summary-note').last().textContent();
+  assert.equal(await page.locator('#feed .execution-summary-note').last().textContent(), miniNote, 'Linked mini and full chat share the selected copy');
+  assert(await page.evaluate(note => WPS_CLI_COMPLETION_NOTES.includes(note.slice(3)), miniNote));
   await page.screenshot({ path: path.join(output, 'mini-synchronized.png') });
 });
 
@@ -295,7 +298,9 @@ test('online-style process keeps task timing, typed rows, live writing and both 
   await page.waitForFunction(() => !document.querySelector('.mic-btn[data-send="chat"]').disabled);
   assert.equal(await block.locator('.execution-task-label').innerText(), '任务已完成');
   assert.equal(await block.locator('.step-item').count(), 17);
-  assert.equal(await block.locator('.execution-summary').textContent(), '运行了 6 个命令，查看了 5 个文件，编辑了 1 个文件 | WPS CLI 搭把手，文档排版更省心');
+  const selectedNote = await block.locator('.execution-summary-note').textContent();
+  assert(await page.evaluate(note => WPS_CLI_COMPLETION_NOTES.includes(note.slice(3)), selectedNote));
+  assert.equal(await block.locator('.execution-summary').textContent(), '运行了 6 个命令，查看了 5 个文件，编辑了 1 个文件' + selectedNote);
   assert.equal(await block.locator('.execution-task').getAttribute('aria-expanded'), 'false');
   assert.equal(await block.locator('.execution-process-body').isVisible(), false);
   assert(await block.locator('.execution-capability').isVisible());
@@ -347,13 +352,14 @@ test('completion badge counts executed WPS calls and keeps history and keyboard 
     assert.equal(await task.getAttribute('aria-expanded'), 'false');
     assert.equal(await task.getAttribute('data-wps-count'), String(count));
     assert.equal(await badge.isVisible(), count > 0);
+    const selectedNote = count ? await page.locator('#feed .execution-summary-note').textContent() : '';
     if (count) {
       await badge.hover();
       assert((await page.locator('#wps-cli-proof-tip').innerText()).includes('调用了 2 次 WPS CLI'));
       await badge.click();
       assert(await body.isVisible(), 'The avatar badge expands the process rather than navigating to details');
       assert.equal(await page.locator('#canvas-panel').isVisible(), false);
-      assert.equal(await page.locator('#feed .execution-summary-note').innerText(), ' | WPS CLI 搭把手，文档排版更省心');
+      assert(await page.evaluate(note => WPS_CLI_COMPLETION_NOTES.includes(note.slice(3)), selectedNote));
       assert.equal(await page.locator('#feed .execution-summary-note').count(), 1);
     } else {
       await task.click(); assert(await body.isVisible());
@@ -370,5 +376,6 @@ test('completion badge counts executed WPS calls and keeps history and keyboard 
     assert.equal(await badge.evaluate(node => node.classList.contains('is-attaching')), false, 'History does not replay completion motion');
     await task.click(); assert(await body.isVisible());
     assert.equal(await page.locator('#feed .execution-summary-note').count(), count ? 1 : 0);
+    if (count) assert.equal(await page.locator('#feed .execution-summary-note').textContent(), selectedNote, 'History restores the same copy instead of drawing again');
   }
 });

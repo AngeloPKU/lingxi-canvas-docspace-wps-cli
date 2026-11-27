@@ -1008,7 +1008,7 @@
       const text = block.querySelector('.sh-text');
       const base = text.textContent.replace(/，其中调用了\s*\d+\s*次\s*WPS CLI\s*$/, '');
       const hasCompletedWps = calls.some((step) => step.state === 'done');
-      const note = hasCompletedWps ? ' | WPS CLI 搭把手，文档排版更省心' : '';
+      const note = hasCompletedWps && block._process.wpsCompletionNote ? ' | ' + block._process.wpsCompletionNote : '';
       const result = base + note;
       if (text.textContent !== base) text.textContent = base;
       if (summary.textContent !== result) {
@@ -2753,7 +2753,7 @@
   async function playDemoReply(sh, reply, text) {
     sh.answer.textContent = '';
     if (reply.process) {
-      reply.process = { startedAt: Date.now(), elapsedMs: 0 };
+      reply.process = { ...reply.process, startedAt: Date.now(), elapsedMs: 0 };
       configureExecutionProcess(sh, reply.process);
     }
     const typing = el('div', 'typing', '<span></span><span></span><span></span>');

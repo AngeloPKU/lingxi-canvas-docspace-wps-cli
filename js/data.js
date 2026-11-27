@@ -282,6 +282,19 @@ function documentProcessSummary(steps) {
   return `运行了 ${count(['command'])} 个命令，查看了 ${count(['read', 'image'])} 个文件，编辑了 ${count(['write'])} 个文件`;
 }
 
+const WPS_CLI_COMPLETION_NOTES = Object.freeze([
+  'WPS CLI 搭把手，文档排版更省心。',
+  'WPS CLI 帮一把，你少忙一点。',
+  '这次，WPS CLI 也搭了把手。',
+  '有 WPS CLI 帮忙，少点格式上的折腾。',
+  '借助 WPS CLI，打开后的效果先看过。',
+  'WPS CLI 也出力，交付前多一份检查。',
+]);
+
+function pickWpsCompletionNote() {
+  return WPS_CLI_COMPLETION_NOTES[Math.floor(Math.random() * WPS_CLI_COMPLETION_NOTES.length)];
+}
+
 function buildDocReply(type, userText) {
   const topic = extractDocTopic(userText);
   setLastDocTopic(topic);
@@ -299,7 +312,7 @@ function buildDocReply(type, userText) {
   const steps = documentProcess(doc);
   return {
     stepsHead: documentProcessSummary(steps), steps,
-    process: { elapsedMs: steps.reduce((total, step) => total + step.durationMs, 0) },
+    process: { elapsedMs: steps.reduce((total, step) => total + step.durationMs, 0), wpsCompletionNote: pickWpsCompletionNote() },
     answer: tpl.answer(topic),
     reco: tpl.reco,
     // Canvas 文档对象：卡片渲染 + 右侧分屏打开
