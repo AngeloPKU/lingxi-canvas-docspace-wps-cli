@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>灵犀 · 文档空间</title>
+<link rel="stylesheet" href="css/kdesign/tokens.css?v=20261030-mini-reply-1">
+<link rel="stylesheet" href="css/kdesign/reset.css?v=20261030-mini-reply-1">
+<link rel="stylesheet" href="css/style.css?v=20261030-mini-reply-1">
+<link rel="stylesheet" href="css/kdesign/button.css?v=20261030-mini-reply-1">
+<link rel="stylesheet" href="css/kdesign/tooltip.css?v=20261030-mini-reply-1">
+<link rel="stylesheet" href="css/kdesign/menu.css?v=20261030-mini-reply-1">
+  <link rel="stylesheet" href="css/kdesign/checkbox.css?v=20261030-mini-reply-1">
+  <link rel="stylesheet" href="css/kdesign/switch.css?v=20261030-mini-reply-1">
+<link rel="stylesheet" href="css/kdesign/loading.css?v=20261030-mini-reply-1">
+<link rel="stylesheet" href="css/kdesign/badge.css?v=20261030-mini-reply-1">
+<link rel="stylesheet" href="css/kdesign/segmented.css?v=20261030-mini-reply-1">
+<link rel="stylesheet" href="css/kdesign/modal.css?v=20261030-mini-reply-1">
+<link rel="stylesheet" href="css/docspace.css?v=20261030-mini-reply-1">
+<link rel="stylesheet" href="css/composer-tools.css?v=20261030-mini-reply-1">
+<link rel="stylesheet" href="css/workbench.css?v=20261030-mini-reply-1">
+<link rel="stylesheet" href="css/mini-reply.css?v=20261102-mini-session-1">
+<link rel="stylesheet" href="css/kdesign/tag.css?v=20261118-reply-quotes-1">
+<link rel="stylesheet" href="css/kdesign/popover.css?v=20261118-reply-note-1">
+<link rel="stylesheet" href="css/kdesign/textarea.css?v=20261118-reply-note-1">
+<link rel="stylesheet" href="css/reply-quotes.css?v=20261118-reply-note-2">
+<link rel="stylesheet" href="css/popover-guard.css?v=20261119-popover-1">
+<link rel="stylesheet" href="css/wps-cli.css?v=20261127-wps-cli-details-1">
+</head>
+<body>
+<div class="window">
+
+  <!-- ===== 下沉左侧栏 270px ===== -->
+  <aside class="sidebar">
+    <!-- 项目顶部 52px -->
+    <div class="titlebar">
+      <div class="traffic">
+        <span class="tl close"></span><span class="tl mini"></span><span class="tl zoom"></span>
+      </div>
+      <button class="nav-pane-btn" id="btn-collapse" title="收起侧栏">
+        <img src="assets/icons/navigation_pane_down.svg" width="16" height="16" alt="">
+      </button>
+    </div>
+
+    <!-- 灵犀侧栏 -->
+    <div class="side-panel">
+      <div class="logo-row">
+        <span class="logo-name">灵犀</span>
+        <img class="logo-tag" src="assets/icons/tag.svg" width="44" height="18" alt="WPS 灵犀">
+      </div>
+
+      <div class="menu" id="menu"><!-- JS 渲染 --></div>
+
+      <!-- user 56px -->
+      <div class="user-row">
+        <img class="avatar" src="assets/icons/avatar.png" width="28" height="28" alt="">
+        <div class="user-btns">
+          <button class="pill-btn" title="积分">
+            <img src="assets/icons/star_two.svg" width="16" height="16" alt="">
+            <span>1500</span>
+          </button>
+          <button class="round-btn" title="礼物"><img src="assets/icons/gift.svg" width="16" height="16" alt=""></button>
+          <button class="round-btn" title="通知">
+            <img src="assets/icons/bell.svg" width="16" height="16" alt="">
+            <span class="red-dot"></span>
+          </button>
+          <button class="round-btn" id="btn-settings" title="设置"><img src="assets/icons/setup.svg" width="16" height="16" alt=""></button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ===== Main Section ===== -->
+  <main class="main">
+
+    <!-- 首页 -->
+    <section class="view view-home" id="view-home">
+      <div class="glow"></div>
+      <div class="home-pane">
+        <div class="welcome-row">
+          <img class="welcome-logo" src="assets/icons/灵犀LOGO.svg" width="32" height="32" alt="">
+          <h1 class="welcome-text">你好<span class="w-comma">,</span><span class="w-fz">今天想完成哪件工作?</span></h1>
+        </div>
+
+        <div class="composer-wrap">
+          <div class="composer">
+            <div id="home-attachments" class="ds-attachments" aria-label="已添加文件" hidden></div>
+            <div id="home-selection" class="home-selection" hidden></div>
+            <textarea id="home-input" spellcheck="false" placeholder="描述一个复杂目标，灵犀会规划、执行并汇报进度"></textarea>
+            <div class="composer-bar">
+              <div class="bar-left">
+                <button class="icon-btn" id="home-plus" data-composer-plus="home" title="添加"><img src="assets/icons/symbol_cross.svg" width="16" height="16" alt=""></button>
+                <button class="exp-pill" title="专家模式">
+                  <img src="assets/icons/knowledge_graph.svg" width="16" height="16" alt="">
+                  <span>专家模式：开</span>
+                </button>
+                <button class="icon-btn" title="安全保护"><img src="assets/icons/shield.svg" width="16" height="16" alt=""></button>
+              </div>
+              <div class="bar-right">
+                <button class="pro-pill" title="模式">
+                  <span>Pro 模式</span>
+                  <img src="assets/icons/arrow_down_s.svg" width="12" height="12" alt="">
+                </button>
+                <button class="mic-btn" data-send="home" title="发送"><img src="assets/icons/microphone.svg" width="16" height="16" alt=""></button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="home-below">
+          <div class="tabs" id="tabs">
+            <button class="tab active" data-tab="project">项目</button>
+            <button class="tab" data-tab="recent">最近文档</button>
+          </div>
+          <p class="tabs-desc">项目汇聚相同主题的会话与文档，作为你与灵犀对话时的共同上下文。</p>
+          <div class="card-row" id="card-row"><!-- JS 渲染 --></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 对话视图：对话列 + Canvas 分屏 -->
+    <section class="view view-chat" id="view-chat" hidden>
+      <div class="chat-col" id="chat-col">
+        <div class="chat-top">
+          <div class="chat-title-block">
+            <div class="chat-title" id="chat-title">新任务</div>
+            <div class="chat-ai-note">内容由 AI 生成</div>
+          </div>
+          <div class="chat-top-btns">
+            <button class="light-btn round" id="btn-share"><img src="assets/icons/share_to.svg" width="16" height="16" alt=""><span>分享</span></button>
+            <button class="light-btn r8" id="btn-space"><img src="assets/icons/archive.svg" width="16" height="16" alt=""><span>任务空间</span></button>
+            <button class="cv-icon-btn" id="btn-canvas-restore" title="展开右侧栏" aria-label="展开右侧栏" aria-controls="canvas-panel" aria-expanded="false"><img src="assets/icons/sidebar_left.svg" width="16" height="16" alt=""></button>
+          </div>
+        </div>
+
+        <div class="chat-scroll" id="chat-scroll">
+          <div class="feed" id="feed"><!-- JS 渲染消息 --></div>
+        </div>
+
+        <div class="chat-bottom">
+          <div class="status-row" id="status-row">
+            <img src="assets/icons/lingxi_logo_s.svg" width="20" height="20" alt="">
+            <span class="status-text" id="status-text">灵犀已就绪</span>
+            <img class="status-arrow" src="assets/icons/arrow_right_s.svg" width="16" height="16" alt="">
+          </div>
+          <div class="composer-wrap" id="chat-composer-wrap">
+            <!-- [Button: light medium icon] [Tooltip: top] -->
+            <div class="mini-reply-entry kd-tooltip kd-tooltip-top" id="mini-reply-entry" hidden>
+              <button type="button" class="kd-button kd-button-light kd-button-m kd-button-icon" id="btn-mini-reply" aria-label="查看最近回复" aria-controls="fr-body" aria-expanded="false" aria-describedby="mini-reply-tip">
+                <span id="mini-reply-message" aria-hidden="true"></span>
+                <span id="mini-reply-loading" class="kd-loading kd-loading-sm" aria-hidden="true" hidden><span class="kd-loading-icon"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M8 14C8.34071 14 8.67479 13.9716 9 13.917" stroke="#1F69E0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M8 14C11.3137 14 14 11.3137 14 7.99996C14 4.6863 11.3137 2 8 2" stroke="url(#paint0_linear_47647_10805)" stroke-width="2" stroke-linejoin="round"/>
+<path d="M8 2C4.68629 2 2 4.6863 2 8C2 11.3137 4.68629 14 8 14" stroke="url(#paint1_linear_47647_10805)" stroke-width="2" stroke-linejoin="round"/>
+<defs>
+<linearGradient id="paint0_linear_47647_10805" x1="8" y1="12" x2="8" y2="3" gradientUnits="userSpaceOnUse">
+<stop stop-color="#1F69E0"/>
+<stop offset="1" stop-color="#1F69E0" stop-opacity="0.5"/>
+</linearGradient>
+<linearGradient id="paint1_linear_47647_10805" x1="7.5" y1="14" x2="8" y2="3" gradientUnits="userSpaceOnUse">
+<stop stop-color="#0A6CFF" stop-opacity="0"/>
+<stop offset="1" stop-color="#0A6CFF" stop-opacity="0.5"/>
+</linearGradient>
+</defs>
+</svg>
+</span></span>
+                <sup class="kd-badge-content is-fixed is-dot" id="mini-reply-unread" aria-hidden="true" hidden></sup>
+              </button>
+              <div class="kd-tooltip-content" id="mini-reply-tip" role="tooltip" hidden><span id="mini-reply-tip-text">查看最近回复</span><div class="kd-tooltip-arrow"></div></div>
+            </div>
+            <span id="mini-reply-status" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></span>
+
+            <div class="composer">
+              <div id="chat-attachments" class="ds-attachments composer-attachments" aria-label="待发送文件" hidden></div>
+              <div class="composer-input" id="chat-input" contenteditable="true" spellcheck="false" role="textbox" aria-label="消息与引用" aria-multiline="true" data-placeholder="描述一个复杂目标，灵犀会规划、执行并汇报进度"></div>
+              <div class="composer-bar">
+                <div class="bar-left">
+                  <button class="icon-btn" id="chat-plus" data-composer-plus="chat" title="添加"><img src="assets/icons/symbol_cross.svg" width="16" height="16" alt=""></button>
+                  <button class="exp-pill" title="专家模式">
+                    <img src="assets/icons/knowledge_graph.svg" width="16" height="16" alt="">
+                    <span>专家模式：开</span>
+                  </button>
+                  <button class="icon-btn" title="安全保护"><img src="assets/icons/shield.svg" width="16" height="16" alt=""></button>
+                </div>
+                <div class="bar-right">
+                  <button class="pro-pill" title="模式">
+                    <span>Pro 模式</span>
+                    <img src="assets/icons/arrow_down_s.svg" width="12" height="12" alt="">
+                  </button>
+                  <button class="mic-btn" data-send="chat" title="发送"><img src="assets/icons/microphone.svg" width="16" height="16" alt=""></button>
+                </div>
+              </div>
+            </div>
+            <!-- [Tooltip: top] [Button: light medium icon] -->
+            <div class="preview-new-task kd-tooltip kd-tooltip-top" id="preview-new-task" hidden>
+              <button type="button" class="kd-button kd-button-light kd-button-m kd-button-icon" id="btn-preview-new-task" aria-label="添加到新会话" aria-describedby="preview-new-task-tip"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" requiredCustomFeatures="data-kd-color-scheme" km_stroke-width="1" km_darkmode="true"><desc>智能对话_对话生成</desc><style>
+    .kd-stroke-width-icon-regular { 
+       stroke-width: var(--kd-stroke-width-icon-regular, 1px)
+    }
+    .kd-color-icon-primary {
+       fill: var(--kd-color-icon-primary, #333333);
+       stroke: var(--kd-color-icon-primary, #333333);
+       km_fill: #333333;
+       km_stroke: #333333;
+       km_darkmode_fill: #C7C7C7;
+       km_darkmode_stroke: #C7C7C7; 
+    }</style><g id="group-0" class="kd-color-icon-primary kd-stroke-width-icon-regular"><path id="Vector 2886" d="M6.5 10.5V12C6.5 12.2761 6.72386 12.5 7 12.5H12.3333C12.4415 12.5 12.5468 12.5351 12.6333 12.6L14.484 13.988C14.4906 13.9929 14.5 13.9882 14.5 13.98V6C14.5 5.72386 14.2761 5.5 14 5.5H11.5M11.5 5.5V10C11.5 10.2761 11.2761 10.5 11 10.5H4.13849C4.04787 10.5 3.95895 10.5246 3.88124 10.5713L1.51514 11.9909C1.50848 11.9949 1.5 11.9901 1.5 11.9823V2C1.5 1.72386 1.72386 1.5 2 1.5H11C11.2761 1.5 11.5 1.72386 11.5 2V5.5Z" stroke-linecap="round" fill="none" vector-effect="non-scaling-stroke" stroke-linejoin="round"/><path id="Vector 2887" d="M4.5 5.5V6.5" stroke-linecap="round" fill="none" vector-effect="non-scaling-stroke" stroke-linejoin="round"/><path id="Vector 2888" d="M6.5 4V8" stroke-linecap="round" fill="none" vector-effect="non-scaling-stroke" stroke-linejoin="round"/><path id="Vector 2889" d="M8.5 5.5V6.5" stroke-linecap="round" fill="none" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></g></svg></button>
+              <div class="kd-tooltip-content" id="preview-new-task-tip" role="tooltip" hidden>添加到新会话<div class="kd-tooltip-arrow"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== Canvas 分屏面板（规格取自 Figma 21:3389 / 21:3999） ===== -->
+      <aside class="canvas-panel" id="canvas-panel" hidden>
+        <!-- 第一行：工作台与文件标签 / 全屏 / 收起右侧栏 -->
+        <div class="canvas-row canvas-row1">
+          <div class="canvas-row-left">
+            <div class="canvas-tabs" id="canvas-tabs" role="tablist" aria-label="Canvas 标签"><!-- JS 渲染 --></div>
+            <button class="cv-icon-btn" id="btn-canvas-add" title="添加文件" aria-label="添加文件"><img src="assets/icons/symbol_cross.svg" width="16" height="16" alt=""></button>
+          </div>
+          <div class="canvas-row-right">
+            <button class="cv-icon-btn" id="btn-canvas-expand" title="全屏显示"><img src="assets/icons/screen_expand.svg" width="16" height="16" alt=""></button>
+            <button class="cv-icon-btn" id="btn-canvas-sidebar" title="收起侧栏" aria-label="收起侧栏" aria-controls="canvas-panel" aria-expanded="true"><img src="assets/icons/sidebar_left.svg" width="16" height="16" alt=""></button>
+          </div>
+        </div>
+        <!-- 第二行：文件名 + 分享/下载/更多 -->
+        <div class="canvas-row canvas-row2">
+          <div class="canvas-file">
+            <img id="canvas-file-icon" src="assets/icons/wps_format_s.svg" width="16" height="16" alt="">
+            <span id="canvas-file-name"></span>
+          </div>
+          <div class="canvas-row-right">
+            <button class="kd-button kd-button-primary kd-button-m" id="btn-preview-add-chat" hidden><span class="kd-button-prefix-icon" id="preview-add-icon"></span><span class="kd-button-children">添加到对话</span></button>
+            <button class="cv-icon-btn circle-bg" id="btn-canvas-share" title="分享"><img src="assets/icons/share_to.svg" width="16" height="16" alt=""></button>
+            <button class="cv-save-btn" id="btn-canvas-save" title="保存"><img src="assets/icons/save.svg" width="14" height="14" alt=""><span>保存</span></button>
+            <button class="cv-icon-btn" id="btn-canvas-download" title="下载"><img src="assets/icons/download.svg" width="16" height="16" alt=""></button>
+            <button class="cv-icon-btn" id="btn-canvas-more" title="更多"><img src="assets/icons/more.svg" width="16" height="16" alt=""></button>
+          </div>
+        </div>
+        <!-- 置顶工具栏：按文档类型渲染（KDesign 规范：底板 #F5F5F5、按钮 Medium 28px） -->
+        <div class="canvas-toolbar" id="canvas-toolbar"><!-- JS 渲染 --></div>
+        <!-- 文档内容区 -->
+        <div class="canvas-editbar" id="canvas-editbar" hidden>
+          <span class="ce-icon"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M6.2521 2.02338C7.01671 0.664083 8.97379 0.664081 9.7384 2.02338L15.7422 12.0196C16.4921 13.3528 15.5145 15.0001 13.9848 15.0001H2.00486C0.475212 15.0001 -0.488216 13.3528 0.261714 12.0196L6.2521 2.02338Z" fill="#E2651A"/><path fill-rule="evenodd" clip-rule="evenodd" d="M8 5C8.55228 5 9 5.44772 9 6V9C9 9.55228 8.55228 10 8 10C7.44772 10 7 9.55228 7 9V6C7 5.44772 7.44772 5 8 5ZM7 12C7 11.4477 7.44772 11 8 11C8.55228 11 9 11.4477 9 12C9 12.5523 8.55228 13 8 13C7.44772 13 7 12.5523 7 12Z" fill="white"/></svg></span>
+          <span class="ce-text" id="canvas-editbar-text"></span>
+        </div>
+        <div class="canvas-content" id="canvas-content"><!-- JS 渲染 --></div>
+        <!-- 全屏模式：悬浮紧凑输入框容器（composer 节点搬入） -->
+        <div class="canvas-float-composer" id="canvas-float-composer" hidden>
+          <button class="fc-hide" id="fc-hide" title="隐藏输入框"><img src="assets/icons/arrow_down_s.svg" width="12" height="12" alt=""></button>
+        </div>
+        <!-- 全屏模式：底部热区 + 显示输入框按钮 -->
+        <div class="canvas-float-showzone" id="canvas-float-showzone" hidden>
+          <button class="fc-show" id="fc-show"><img src="assets/icons/arrow_up_s.svg" width="12" height="12" alt=""><span>显示输入框</span></button>
+        </div>
+        <!-- 全屏模式：单条流式回复气泡（回复落点 B） -->
+        <div class="canvas-float-reply" id="canvas-float-reply" hidden>
+          <div class="fr-bar" id="fr-bar" hidden>
+            <span class="fr-state"><span id="fr-progress" class="kd-loading kd-loading-sm" hidden aria-hidden="true"></span><span id="fr-label">最近的对话</span></span>
+            <div class="fr-bar-actions">
+              <button class="kd-button kd-button-light kd-button-sm preview-open-chat" hidden><span class="kd-button-children">打开完整对话</span><span class="kd-button-suffix-icon preview-open-icon"></span></button>
+              <button class="fr-toggle kd-button kd-button-primary kd-button-icon kd-button-sm" id="fr-expand" type="button" title="展开" aria-label="展开最近回复" aria-controls="fr-body" aria-expanded="false"><img src="assets/icons/arrow_up_s.svg" width="14" height="14" alt=""></button>
+            </div>
+          </div>
+          <div class="fr-body" id="fr-body">
+            <div class="fr-head"><button class="kd-button kd-button-light kd-button-sm preview-open-chat" hidden><span class="kd-button-children">打开完整对话</span><span class="kd-button-suffix-icon preview-open-icon"></span></button><button class="fr-collapse" id="fr-collapse" type="button" title="收起" aria-label="收起回复" aria-controls="fr-body"><img src="assets/icons/arrow_down_s.svg" width="14" height="14" alt=""></button></div>
+            <div class="fr-stream" id="fr-stream"></div>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- 文档空间：目录列表与独立文件预览标签 -->
+    <section class="view view-docspace" id="view-docspace" hidden>
+      <div class="ds-tabs" id="ds-tabs" role="tablist" aria-label="文档空间标签页"></div>
+      <div class="ds-workspace" id="ds-workspace" role="tabpanel">
+        <nav class="ds-directory" id="ds-directory" aria-label="文档目录"></nav>
+        <section class="ds-list-pane" aria-label="文件列表">
+          <header class="ds-breadcrumb" id="ds-breadcrumb" aria-label="当前位置"></header>
+          <div class="ds-table-wrap">
+            <div class="ds-table-head">
+              <label class="kd-checkbox ds-checkbox-slot" title="选择当前列表中的文件"><span class="kd-checkbox-input"><input class="kd-checkbox-original" type="checkbox" id="ds-select-all" aria-label="选择当前列表中的文件"><span class="kd-checkbox-inner" aria-hidden="true"></span></span></label>
+              <div class="ds-name-column"><button class="ds-filter" id="ds-filter" aria-haspopup="menu" aria-expanded="false"><span>全部类型</span><img src="assets/docspace/42-10672-imgArrowDown.svg" alt=""></button></div>
+              <button class="ds-date-column ds-sort" id="ds-sort" title="按最近修改时间排序">最近修改<span id="ds-sort-mark"></span></button>
+              <span class="ds-size-column">大小</span><span class="ds-actions-column"></span>
+            </div>
+            <div class="ds-rows" id="ds-rows" role="list" aria-label="文件和文件夹"></div>
+          </div>
+          <div class="ds-composer-wrap composer-wrap">
+            <div class="composer">
+              <div id="ds-attachments" class="ds-attachments" aria-label="已选文件" hidden></div>
+              <div class="composer-input" id="ds-input" contenteditable="true" spellcheck="false" role="textbox" aria-label="描述新任务" aria-multiline="true" data-placeholder="描述一个复杂目标，灵犀会规划、执行并汇报进度"></div>
+              <div class="composer-bar">
+                <div class="bar-left">
+                  <button class="icon-btn" id="ds-plus" data-composer-plus="docspace" title="添加"><img src="assets/icons/symbol_cross.svg" width="16" height="16" alt=""></button>
+                  <button class="exp-pill" title="专家模式"><img src="assets/icons/knowledge_graph.svg" width="16" height="16" alt=""><span>专家模式：开</span></button>
+                  <button class="icon-btn" title="安全保护"><img src="assets/icons/shield.svg" width="16" height="16" alt=""></button>
+                </div>
+                <div class="bar-right">
+                  <button class="pro-pill" title="模式"><span>Pro 模式</span><img src="assets/icons/arrow_down_s.svg" width="12" height="12" alt=""></button>
+                  <button class="mic-btn" data-send="docspace" id="ds-send" title="发送并新建对话" aria-label="发送并新建对话"><img src="assets/icons/microphone.svg" width="16" height="16" alt=""></button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+      <div class="ds-previews" id="ds-previews"></div>
+    </section>
+
+    <!-- 任务空间视图（占位） -->
+    <section class="view view-space" id="view-space" hidden>
+      <div class="chat-top">
+        <div class="chat-title-block">
+          <div class="chat-title">任务空间</div>
+        </div>
+        <div class="chat-top-btns">
+          <button class="light-btn r8" id="btn-back-chat"><img src="assets/icons/archive.svg" width="16" height="16" alt=""><span>返回对话</span></button>
+        </div>
+      </div>
+      <div class="space-placeholder">
+        <div class="sp-title">任务空间</div>
+        <div class="sp-sub">当前原型聚焦「对话模式」，任务空间面板暂未纳入本次还原范围。</div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+<div id="ds-popup" class="ds-popup" role="menu" hidden></div>
+
+<!-- 选区悬浮工具栏（KDesign Popover 容器；内容按文档类型渲染） -->
+<div class="sel-toolbar" id="sel-toolbar" hidden><!-- JS 渲染 --></div>
+
+<!-- AI 编辑浮层：选区标签 + 指令输入 + 发送/添加 -->
+<div class="sel-popover" id="sel-popover" hidden>
+  <div class="sp-head" id="sel-pop-pill"></div>
+  <div class="sp-row" id="sel-pop-row">
+    <textarea id="sel-pop-input" spellcheck="false" placeholder="告诉灵犀如何处理这个选区"></textarea>
+  </div>
+  <div class="sp-foot" id="sel-pop-foot">
+    <button class="sp-add" id="sel-pop-add">添加到对话</button>
+    <button class="sp-send sp-send-text" id="sel-pop-send">发送</button>
+  </div>
+</div>
+
+<!-- 选区 pill hover 详情 -->
+<div id="pill-tip" hidden></div>
+
+<!-- [Tooltip: top] 发送按钮操作提示（KDesign Tooltip 规范） -->
+<div class="kd-tooltip-content" id="send-tip" hidden>
+  <div class="tip-row"><span>发送</span><span class="kbd-cap">↵</span></div>
+  <div class="tip-row"><span>添加</span><span class="kbd-cap">Ctrl ↵</span></div>
+  <div class="kd-tooltip-arrow"></div>
+</div>
+
+<!-- [Modal: sm C1] 草稿期切换确认 / 无白卡片 / 0 个真组 -->
+<div class="kd-mask" id="switch-mask" hidden>  <div class="kd-modal kd-modal-sm" role="dialog" aria-modal="true" aria-labelledby="switch-title" aria-describedby="switch-description">
+    <div class="kd-modal-content">
+      <div class="kd-modal-header">
+        <div class="kd-modal-title" id="switch-title">切换文件</div>
+      </div>
+      <div class="kd-modal-body" id="switch-description">对话框有文档选区。如果切换查看新文件，当前选区将被清空。是否确认切换？</div>
+    </div>
+    <div class="kd-modal-footer">
+      <button class="kd-button kd-button-secondary" id="switch-cancel">取消</button>
+      <button class="kd-button kd-button-primary" id="switch-ok">确认切换</button>
+    </div>
+  </div>
+</div>
+
+<!-- [Modal: sm C3b] 原型设置 / Segmented / 单张白卡片 -->
+<div class="kd-mask" id="key-mask" hidden>
+  <div class="kd-modal kd-modal-sm" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="kd-modal-content">
+      <div class="kd-modal-header"><div class="kd-modal-title" id="settings-title">原型设置</div></div>
+      <div class="kd-modal-body-wrap kd-modal-body-wrap-c3"><div class="kd-modal-body-card">
+        <label class="kd-field-label">选区交互方案</label>
+        <div class="kd-segmented-controller" id="sel-mode-seg">
+          <div class="kd-segmented-item"><button type="button" class="kd-button kd-button-light kd-button-m" data-mode="A">方案 A</button></div>
+          <div class="kd-segmented-item"><button type="button" class="kd-button kd-button-light kd-button-m" data-mode="B">方案 B</button></div>
+          <div class="kd-segmented-item"><button type="button" class="kd-button kd-button-light kd-button-m" data-mode="C">方案 C</button></div>
+        </div>
+        <div class="kd-modal-hint" id="sel-mode-hint"></div>
+        <label class="kd-field-label" style="margin-top:12px;">全屏回复落点</label>
+        <div class="kd-segmented-controller" id="reply-mode-seg">
+          <div class="kd-segmented-item"><button type="button" class="kd-button kd-button-light kd-button-m" data-rmode="A">回分屏</button></div>
+          <div class="kd-segmented-item"><button type="button" class="kd-button kd-button-light kd-button-m" data-rmode="B">全屏气泡</button></div>
+        </div>
+        <div class="kd-modal-hint" id="reply-mode-hint"></div>
+        <label class="kd-field-label settings-field-gap" id="mini-reply-mode-label">mini 回复收起入口</label>
+        <!-- [Segmented: 2 options] -->
+        <div class="kd-segmented-controller" id="mini-reply-mode-seg" role="group" aria-labelledby="mini-reply-mode-label">
+          <div class="kd-segmented-item"><button type="button" class="kd-button kd-button-light kd-button-m" data-entry-mode="bar" aria-pressed="true">上方长条（默认）</button></div>
+          <div class="kd-segmented-item"><button type="button" class="kd-button kd-button-light kd-button-m" data-entry-mode="icon" aria-pressed="false">左侧消息图标</button></div>
+        </div>
+        <div class="kd-modal-hint" id="mini-reply-mode-hint"></div>
+        <div class="kd-modal-hint">方案切换立即生效。</div>
+        <div class="ds-setting-row"><label class="kd-field-label" for="preview-composer-switch">文档空间使用 mini 输入框</label><label class="kd-switch"><input type="checkbox" class="kd-switch-original" id="preview-composer-switch" role="switch" aria-label="文档空间使用 mini 输入框" checked><span class="kd-switch-handle"></span></label></div>
+        <div class="kd-modal-hint" id="preview-mode-hint"></div>
+        <label class="kd-field-label" for="key-input" style="margin-top:12px;">阿里云百炼 API Key</label>
+        <input class="kd-field-input" id="key-input" type="password" placeholder="sk-…" autocomplete="off" spellcheck="false">
+        <div class="kd-modal-hint">模型：Qwen Flash（非思考模式）。配置后，所有输入框的普通问答都会调用模型，并携带附件文本和最近 6 轮对话；图片仅传“[图片]”。选区帮改支持真实写回；生成文件、生成网页和“仔细思考”保留演示剧情。Key 仅保存在当前浏览器，不写入公开代码。</div>
+      </div></div>
+      <div class="kd-modal-footer">
+      <button class="kd-button kd-button-secondary kd-button-m" id="key-cancel">取消</button>
+      <button class="kd-button kd-button-primary kd-button-m" id="key-save">保存</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="js/data.js?v=20261127-wps-cli-details-1"></script>
+<script src="js/workspace-state.js?v=20261118-reply-quotes-1"></script>
+<script src="js/icons-docspace.js?v=20261118-reply-note-1"></script>
+<script src="js/composer-tools.js?v=20261030-mini-reply-1"></script>
+<script src="js/docspace.js?v=20261102-mini-session-1"></script>
+<script src="js/model-chat.js?v=20261118-reply-quotes-1"></script>
+<script src="js/mini-reply-state.js?v=20261102-mini-session-1"></script>
+<script src="js/popover-guard.js?v=20261119-popover-1"></script>
+<script src="js/reply-quotes.js?v=20261119-popover-1"></script>
+<script src="js/app.js?v=20261127-wps-cli-scroll-1"></script>
+</body>
+</html>

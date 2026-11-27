@@ -1,0 +1,29 @@
+/* 历史回复引用的定位和行内布局；组件外观来自 KDesign 标准资产。 */
+.rq-toolbar { position: fixed; z-index: 1045; display: inline-flex; font-family: var(--kd-font-family); }
+.rq-toolbar > .kd-button { gap: 8px; font-family: var(--kd-font-family); box-shadow: var(--kd-box-shadow-middle); }
+.rq-toolbar[hidden], .rq-tip[hidden] { display: none; }
+.rq-icon { display: inline-flex; flex: 0 0 16px; width: 16px; height: 16px; align-items: center; justify-content: center; }
+.rq-icon svg { width: 16px; height: 16px; }
+.reply-quote-pill { --rq-tag-max-width: 320px; max-width: min(var(--rq-tag-max-width), calc(100% - 8px)); margin: 0 4px; vertical-align: middle; user-select: none; font-family: var(--kd-font-family); font-weight: var(--kd-font-weight-regular); }
+/* 限制内容固有宽度；12px 为标准 Tag 的左右内边距及边框之和。 */
+.rq-open { display: inline-flex; min-width: 0; max-width: calc(var(--rq-tag-max-width) - 12px); align-items: center; gap: 4px; color: inherit; font: inherit; line-height: inherit; cursor: pointer; border-radius: var(--kd-border-radius-extra-small); }
+.rq-open:hover { background: var(--kd-color-state-hover); }
+.rq-open:active { background: var(--kd-color-state-pressed); }
+.rq-open:focus-visible, .reply-quote-pill .kd-tag-close:focus-visible { outline: 2px solid var(--kd-color-line-public); outline-offset: 2px; }
+.rq-type { flex-shrink: 0; white-space: nowrap; color: var(--kd-color-text-primary); }
+.rq-preview { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--kd-color-text-secondary); }
+.reply-quote-pill .kd-tag-close { flex-shrink: 0; }
+.rq-tip { position: fixed; z-index: 1050; width: max-content; max-width: min(300px, calc(100vw - 16px)); font-family: var(--kd-font-family); font-weight: var(--kd-font-weight-regular); white-space: normal; }
+.rq-tip-text { max-height: 280px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+.rq-tip-text:focus-visible { outline: 2px solid var(--kd-color-line-public); outline-offset: 2px; }
+.rq-tip .kd-tooltip-arrow { bottom: -5px; left: 16px; border-top-color: transparent; border-left-color: transparent; }
+.rq-tip[data-placement="bottom"] .kd-tooltip-arrow { top: -5px; bottom: auto; border-color: var(--kd-color-line-regular); border-bottom-color: transparent; border-right-color: transparent; }
+.reply-source-highlight { color: inherit; background: rgba(var(--kd-color-blue-3), 1); border-radius: var(--kd-border-radius-extra-small); }
+.reply-draft-highlight { color: inherit; background: rgba(var(--kd-color-blue-3), 1); border-radius: var(--kd-border-radius-extra-small); }
+.rq-note-popover { position: fixed; z-index: 1046; display: flex; align-items: flex-end; gap: 8px; width: 320px; max-width: calc(100vw - 16px); border-radius: calc(var(--kd-border-radius-extra-large) + 4px); border-color: rgba(var(--kd-color-blue-2), 1); box-shadow: var(--kd-box-shadow-small); font-family: var(--kd-font-family); font-weight: var(--kd-font-weight-regular); }
+.rq-note-popover:focus-within { border-color: rgba(var(--kd-color-blue-3), 1); }
+.rq-note-field, .rq-note-field:focus-within { flex: 1; min-width: 0; border-color: transparent; background: transparent; }
+.rq-note-field .kd-textarea-inner { display: block; min-width: 0; width: 100%; height: 22px; font-family: inherit; font-weight: inherit; overflow-wrap: anywhere; }
+.rq-note-complete { flex: 0 0 32px; }
+.rq-note-done { --kd-color-icon-primary: var(--kd-color-icon-white); border-radius: var(--kd-border-radius-circle); }
+.rq-note-done:focus-visible { outline: 2px solid var(--kd-color-line-public); outline-offset: 2px; }
