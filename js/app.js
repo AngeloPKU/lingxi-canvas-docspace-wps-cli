@@ -10,6 +10,7 @@
   let running = false;
   const scrollFollowers = new WeakMap();
   const stepViews = new Map(), workbenchCalls = new Map();
+  const processViews = new Map();
   let wpsProofTip = null;
   const previewId = new URLSearchParams(location.search).get('preview');
   const PREVIEW_MODE_STORE = 'lingxi_docspace_composer';
@@ -470,7 +471,8 @@
       messages.push({ role: 'ai', id: (previewId ? previewMessageId : s.requestId) + '-reply', reply: {
         stepsHead: sh.headText.textContent,
         steps: [...sh.detail.children].map(readRenderedStep),
-        answer: sh.answer.textContent, streaming: true, source: sh.source,
+        ...(sh.block._process ? { process: { ...sh.block._process } } : {}),
+        answer: sh.answer.textContent, streaming: sh.block.dataset.streaming !== 'false', source: sh.source,
       } });
     }
     syncMiniReply({ ...s, messages, streaming: running }, false, true); renderMiniReply();
@@ -902,6 +904,7 @@
     const answer = el('div', 'answer', '');
     const reco = el('div', 'reco', '');
     head.onclick = () => {
+      if (block._process && block.dataset.streaming === 'false') return;
       const expanded = !head.classList.contains('open');
       stepViews.set(stepViewKey(block), expanded); head.classList.toggle('open', expanded);
       toggle.setAttribute('aria-expanded', String(expanded));
@@ -918,11 +921,131 @@
 
   function stepViewKey(block) { return block.dataset.executionSessionId + ':' + block.dataset.messageId; }
 
-  function showWpsProofTip(button) {
+  function processIcon(kind) {
+    return { read: 'book', write: 'pen', command: 'code_ai', reasoning: 'technology', image: 'pic' }[kind] || 'code_ai';
+  }
+
+  function configureExecutionProcess(sh, process) {
+    if (!process) return;
+    sh.block._process = { ...process };
+    sh.block.classList.add('execution-process');
+    if (!sh.block.querySelector('.execution-task')) {
+      const task = el('button', 'execution-task');
+      task.type = 'button';
+      const avatar = el('span', 'execution-avatar');
+      avatar.setAttribute('aria-hidden', 'true');
+      const badge = el('span', 'execution-capability'); badge.hidden = true;
+      badge.appendChild(img('wps_cli_logo', 12));
+      avatar.append(img('lingxi_logo_s', 28), badge);
+      const arrow = img('arrow_right_s', 16); arrow.className = 'execution-task-arrow'; arrow.hidden = true;
+      task.append(avatar, el('span', 'execution-task-label'), el('span', 'execution-task-elapsed'), arrow);
+      const body = el('div', 'execution-process-body'); body.id = 'execution-process-' + uid();
+      task.setAttribute('aria-controls', body.id);
+      sh.block.insertBefore(task, sh.head); sh.block.insertBefore(body, sh.head);
+      body.append(sh.head, sh.detail);
+      const summary = el('div', 'execution-summary'); summary.hidden = true;
+      sh.head.appendChild(summary);
+      task.onclick = () => {
+        if (sh.block.dataset.streaming !== 'false') return;
+        if (wpsProofTip) wpsProofTip.hidden = true;
+        const view = processViews.get(stepViewKey(sh.block));
+        if (!view) return;
+        view.expanded = !view.expanded;
+        syncExecutionHeader(sh.block);
+      };
+      const showCapabilityTip = () => {
+        const count = Number(task.dataset.wpsCount);
+        if (sh.block.dataset.streaming === 'false' && count) showWpsProofTip(task, '灵犀在本次任务中调用了 ' + count + ' 次 WPS CLI');
+      };
+      avatar.addEventListener('mouseenter', showCapabilityTip);
+      task.addEventListener('focus', showCapabilityTip);
+      task.addEventListener('mouseleave', () => { if (wpsProofTip) wpsProofTip.hidden = true; });
+      task.addEventListener('blur', () => { if (wpsProofTip) wpsProofTip.hidden = true; });
+      task.addEventListener('keydown', (event) => { if (event.key === 'Escape' && wpsProofTip) wpsProofTip.hidden = true; });
+      summary.addEventListener('mouseenter', () => {
+        if (summary.scrollWidth > summary.clientWidth) showWpsProofTip(summary, summary.textContent);
+      });
+      summary.addEventListener('mouseleave', () => { if (wpsProofTip) wpsProofTip.hidden = true; });
+      const icon = el('span', 'execution-current-icon');
+      sh.head.querySelector('.steps-toggle').prepend(icon);
+    }
+    updateExecutionClock(sh.block);
+    syncProcessCompletion(sh.block, [...sh.detail.children].map(readRenderedStep));
+  }
+
+  function syncProcessCompletion(block, steps) {
+    const active = block.dataset.streaming !== 'false', key = stepViewKey(block);
+    const prior = processViews.get(key);
+    const view = prior || { active, expanded: false, attachUntil: 0 };
+    if (view.active && !active) {
+      view.expanded = false;
+      view.attachUntil = (block._process.completedAt || 0) + 240;
+    }
+    if (active) { view.expanded = false; view.attachUntil = 0; }
+    view.active = active; processViews.set(key, view);
+    const calls = steps.filter((step) => step.tool === 'wps-cli' && step.state !== 'pending');
+    const count = new Set(calls.map((step, index) => step.toolCall?.id || step.eventId || index)).size;
+    const task = block.querySelector('.execution-task'), body = block.querySelector('.execution-process-body');
+    const badge = task.querySelector('.execution-capability');
+    task.dataset.wpsCount = String(count);
+    task.tabIndex = active ? -1 : 0;
+    task.setAttribute('aria-disabled', String(active));
+    task.setAttribute('aria-expanded', String(active || view.expanded));
+    task.setAttribute('aria-label', active ? '任务正在处理中' : '任务已完成，' + task.querySelector('.execution-task-elapsed').textContent + (count ? '，灵犀调用了 ' + count + ' 次 WPS CLI' : '') + '，' + (view.expanded ? '收起' : '展开') + '执行过程');
+    task.querySelector('.execution-task-arrow').hidden = active;
+    badge.hidden = active || count === 0;
+    body.hidden = !active && !view.expanded;
+    block.classList.toggle('execution-complete', !active);
+    const remaining = view.attachUntil - Date.now();
+    if (!badge.hidden && remaining > 0 && !badge.classList.contains('is-attaching')) {
+      badge.style.animationDelay = -(240 - remaining) + 'ms';
+      badge.classList.add('is-attaching');
+      setTimeout(() => badge.classList.remove('is-attaching'), remaining);
+    }
+    const summary = block.querySelector('.execution-summary'), toggle = block.querySelector('.steps-toggle');
+    summary.hidden = active; toggle.hidden = !active;
+    if (!active) {
+      const text = block.querySelector('.sh-text');
+      const base = text.textContent.replace(/，其中调用了\s*\d+\s*次\s*WPS CLI\s*$/, '');
+      const result = base + (count ? '，其中调用了' + count + '次 WPS CLI' : '');
+      if (text.textContent !== result) text.textContent = result;
+      if (summary.textContent !== result) summary.textContent = result;
+      summary.setAttribute('aria-label', result);
+    }
+  }
+
+  function updateExecutionClock(block) {
+    if (!block._process) return;
+    const process = block._process, active = block.dataset.streaming === 'true';
+    const ms = process.startedAt ? Math.max(0, (process.completedAt || (active ? Date.now() : process.startedAt + (process.elapsedMs || 0))) - process.startedAt) : process.elapsedMs || 0;
+    const seconds = Math.floor(ms / 1000);
+    const duration = seconds >= 60 ? Math.floor(seconds / 60) + '分' + seconds % 60 + '秒' : seconds + '秒';
+    const label = block.querySelector('.execution-task-label'), elapsed = block.querySelector('.execution-task-elapsed');
+    const text = active ? '正在处理中' : '任务已完成', time = (active ? '已耗时' : '耗时') + duration;
+    if (label.textContent !== text) label.textContent = text;
+    if (elapsed.textContent !== time) elapsed.textContent = time;
+  }
+
+  function updateProcessStep(node) {
+    const step = node._step;
+    if (!step?.kind || step.tool === 'wps-cli') return;
+    const active = node.classList.contains('running'), done = node.classList.contains('done');
+    node.querySelector('.step-title').textContent = step.kind === 'reasoning' ? (done ? '思考已完成' : '思考中') : step.title;
+    let text = '';
+    if (step.kind === 'read') text = step.lineCount + ' 行';
+    if (step.kind === 'write') text = (done ? step.charCount : step.progressChars || 0) + ' 个字符';
+    if (step.kind === 'command' && done) text = '执行完成';
+    if (node.classList.contains('error')) text = '执行失败';
+    node.querySelector('.step-status').textContent = text;
+    node.setAttribute('aria-label', node.querySelector('.step-title').textContent + (text ? '，' + text : active ? '，执行中' : ''));
+  }
+
+  function showWpsProofTip(button, text = '本次调用了 WPS CLI：导出图片。点击查看调用详情。') {
     if (!wpsProofTip) {
       wpsProofTip = el('div', 'kd-tooltip-content wps-cli-proof-tip', '本次调用了 WPS CLI：导出图片。点击查看调用详情。');
       wpsProofTip.id = 'wps-cli-proof-tip'; wpsProofTip.setAttribute('role', 'tooltip'); document.body.appendChild(wpsProofTip);
     }
+    wpsProofTip.textContent = text;
     button.setAttribute('aria-describedby', wpsProofTip.id); wpsProofTip.hidden = false;
     const rect = button.getBoundingClientRect();
     wpsProofTip.style.left = Math.max(8, Math.min(rect.left, innerWidth - wpsProofTip.offsetWidth - 8)) + 'px';
@@ -938,10 +1061,22 @@
     const call = active || steps.find((step) => step.tool === 'wps-cli');
     const marker = head.querySelector('.wps-cli-header-mark');
     marker.hidden = !active;
+    if (block._process) {
+      const current = steps.find((step) => step.state === 'running') || steps.at(-1);
+      const icon = head.querySelector('.execution-current-icon');
+      icon.hidden = block.dataset.streaming === 'false' || !!active || !current;
+      if (!icon.hidden && icon.dataset.kind !== current.kind) {
+        icon.dataset.kind = current.kind;
+        icon.replaceChildren(img(processIcon(current.kind), 16));
+      }
+      if (current && block.dataset.streaming !== 'false') head.querySelector('.sh-text').textContent = current.kind === 'reasoning' && current.state === 'running' ? '思考中' : current.title;
+      updateExecutionClock(block);
+      syncProcessCompletion(block, steps);
+    }
     const proof = head.querySelector('.wps-cli-provenance');
-    proof.hidden = block.dataset.streaming !== 'false' || !call?.toolCall?.id;
+    proof.hidden = !!block._process || block.dataset.streaming !== 'false' || !call?.toolCall?.id;
     proof.dataset.callId = call?.toolCall?.id || '';
-    const expanded = stepViews.get(stepViewKey(block)) ?? defaultExpanded;
+    const expanded = block._process && block.dataset.streaming === 'false' ? true : stepViews.get(stepViewKey(block)) ?? defaultExpanded;
     head.classList.toggle('open', expanded);
     head.querySelector('.steps-toggle').setAttribute('aria-expanded', String(expanded));
     updateWpsAnimationFocus();
@@ -967,6 +1102,8 @@
       node.querySelector('.wps-cli-execution-state').textContent = label;
       node.setAttribute('aria-label', node.querySelector('.step-title').textContent + '，' + label);
       node.querySelector('.wps-cli-call-row').setAttribute('aria-label', node.querySelector('.step-title').textContent + '，' + label + '，查看详情');
+    } else if (node._step?.kind) {
+      updateProcessStep(node);
     } else {
       node.querySelector('.st-ic').textContent = state === 'done' ? '✓' : state === 'running' ? '◌' : '○';
     }
@@ -979,9 +1116,9 @@
   function readRenderedStep(node) {
     return {
       ...node._step,
-      title: node.querySelector('.step-title')?.textContent || '',
-      detail: node.querySelector('.step-status')?.textContent || '',
-      state: node.classList.contains('done') ? 'done' : node.classList.contains('running') ? 'running' : 'pending',
+      title: node._step?.title || node.querySelector('.step-title')?.textContent || '',
+      detail: node._step?.kind ? node._step.detail || '' : node.querySelector('.step-status')?.textContent || '',
+      state: node.classList.contains('done') ? 'done' : node.classList.contains('running') ? 'running' : node.classList.contains('error') ? 'error' : 'pending',
       ...(node.dataset?.tool ? { tool: node.dataset.tool } : {}),
     };
   }
@@ -991,12 +1128,15 @@
     const nodes = steps.map((s) => {
       const it = el('div', 'step-item pending');
       it._step = { ...s };
+      if (s.kind) it.dataset.kind = s.kind;
       if (append) it.dataset.arriving = 'true';
       const icon = el('span', 'st-ic', '○');
       if (s.tool === 'wps-cli') {
         it.dataset.tool = s.tool;
         icon.textContent = '';
         icon.appendChild(wpsCliMark());
+      } else if (s.kind) {
+        icon.replaceChildren(img(processIcon(s.kind), 16));
       }
       const target = s.tool === 'wps-cli' ? el('button', 'wps-cli-call-row') : it;
       if (s.tool === 'wps-cli') {
@@ -2607,6 +2747,10 @@
 
   async function playDemoReply(sh, reply, text) {
     sh.answer.textContent = '';
+    if (reply.process) {
+      reply.process = { startedAt: Date.now(), elapsedMs: 0 };
+      configureExecutionProcess(sh, reply.process);
+    }
     const typing = el('div', 'typing', '<span></span><span></span><span></span>');
     sh.block.appendChild(typing);
     scrollBottom();
@@ -2619,14 +2763,28 @@
       const node = renderSteps(sh.detail, [reply.steps[index]], true)[0];
       sh.headText.textContent = reply.steps[index].tool === 'wps-cli' ? '正在调用 WPS CLI 导出图片' : '正在执行：' + reply.steps[index].title;
       setStepState(node, 'running');
-      await wait(reply.steps[index].durationMs || 420 + Math.random() * 380);
+      const step = reply.steps[index], ticks = step.kind === 'write' ? 8 : 1;
+      for (let tick = 1; tick <= ticks; tick++) {
+        await wait((step.durationMs || 420 + Math.random() * 380) / ticks);
+        if (step.kind === 'write') {
+          step.progressChars = Math.round(step.charCount * tick / ticks);
+          node._step.progressChars = step.progressChars;
+          updateProcessStep(node);
+        }
+      }
       reply.steps[index].state = 'done';
       setStepState(node, 'done');
     }
     sh.headText.textContent = reply.stepsHead;
     $('#status-text').textContent = '灵犀正在回复中…';
     await typeText(sh.answer, reply.answer, /仔细思考/.test(text));
+    if (reply.process) {
+      reply.process.completedAt = Date.now();
+      reply.process.elapsedMs = reply.process.completedAt - reply.process.startedAt;
+      sh.block._process = { ...reply.process };
+    }
     sh.block.dataset.streaming = 'false'; syncExecutionHeader(sh.block, !!reply.doc);
+    if (reply.process) reply.stepsHead = sh.headText.textContent;
     return reply;
   }
 
@@ -2801,6 +2959,7 @@
         if (m.id) sh.block.dataset.messageId = m.id;
         sh.block.dataset.streaming = String(!!m.reply.streaming);
         sh.block.dataset.demoDocument = String(!!m.reply.doc || m.reply.steps.some((step) => step.tool === 'wps-cli'));
+        configureExecutionProcess(sh, m.reply.process);
         sh.headText.textContent = m.reply.stepsHead;
         const nodes = renderSteps(sh.detail, m.reply.steps);
         nodes.forEach((n, i) => setStepState(n, m.reply.steps[i].state || 'done'));
@@ -2894,6 +3053,7 @@
     const sessionObserver = new MutationObserver(() => { queuePreviewPublish(); renderWorkbench(); });
     ['#feed', '#fr-stream'].forEach((selector) => sessionObserver.observe($(selector), { childList: true, subtree: true, characterData: true }));
     initScrollFollowing();
+    setInterval(() => $$('.execution-process').forEach(updateExecutionClock), 1000);
     renderMenu();
     renderCards();
     initTabs();

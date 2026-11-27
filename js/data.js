@@ -184,7 +184,7 @@ function classifyDemoRequest(text) {
   if (actions.length && !guidance) {
     const action = actions[actions.length - 1];
     const tail = value.slice(action.index + action[0].length).split(/[，,。；;\n]/)[0];
-    const types = [...tail.matchAll(/xlsx|excel|表格|工作表|统计表|清单表|pptx|ppt|演示文稿|幻灯片|汇报胶片|docx|word|文档|报告|文章|方案|总结|周报|纪要|网页|网站|网址|看板|url/gi)];
+    const types = [...tail.matchAll(/xlsx|excel|表格|工作表|统计表|清单表|pptx|ppt|演示文稿|幻灯片|汇报胶片|docx|word|文档|报告|文章|方案|总结|周报|纪要|请假条|邀请函|网页|网站|网址|看板|url/gi)];
     const type = types[types.length - 1];
     if (type) {
       const suffix = tail.slice(type.index + type[0].length).trim();
@@ -207,7 +207,7 @@ function detectDocType(text) {
   const t = String(text || '');
   if (/xlsx|excel|表格|工作表|统计表|清单表/i.test(t)) return 'xlsx';
   if (/pptx|ppt|演示文稿|幻灯片|汇报胶片/i.test(t)) return 'pptx';
-  if (/docx|word|文档|报告|文章|方案|总结|周报|纪要/i.test(t)) return 'docx';
+  if (/docx|word|文档|报告|文章|方案|总结|周报|纪要|请假条|邀请函/i.test(t)) return 'docx';
   return null;
 }
 
@@ -218,7 +218,7 @@ function setLastDocTopic(t) { lastDocTopic = t; }
 // 从 query 里提取文档主题：去掉动词、量词和类型词，处理指代与「把X做成Y」句式
 function extractDocTopic(text) {
   const DEFAULT = '2026 年第二季度经营分析';
-  let t = String(text || '').trim();
+  let t = String(text || '').trim().replace(/吧[。！？!?]*$/, '');
   // 去礼貌语和句首介词/动词
   t = t.replace(/^(帮我|请|麻烦|给我|我想|我需要|需要)?/, '')
        .replace(/^(把|将)/, '')
@@ -238,7 +238,7 @@ function extractDocTopic(text) {
 function wpsExportStep(doc) {
   const count = doc.pages?.length || doc.sheets?.length || 1;
   return {
-    tool: 'wps-cli', title: '调用 WPS CLI 导出图片',
+    kind: 'command', tool: 'wps-cli', title: '调用 WPS CLI 导出图片',
     detail: '使用 WPS 原生渲染，将文件页面导出为图片', durationMs: 8000,
     toolCall: {
       id: 'wps-export-' + doc.id, fileId: doc.id, fileName: doc.name,
@@ -249,7 +249,37 @@ function wpsExportStep(doc) {
 }
 
 function refreshWpsExportStep(reply) {
-  reply.steps = reply.steps.map((step) => step.tool === 'wps-cli' ? wpsExportStep(reply.doc) : step);
+  reply.steps = reply.steps.map((step) => step.tool === 'wps-cli' ? { ...step, ...wpsExportStep(reply.doc) } : step);
+}
+
+function documentProcess(doc) {
+  const format = doc.type;
+  const thought = () => ({ kind: 'reasoning', title: '思考已完成', detail: '', durationMs: 350 });
+  const steps = [
+    { kind: 'read', title: `读取 ${format} 技能说明`, lineCount: 35, durationMs: 650 },
+    { kind: 'read', title: '读取创建指南', lineCount: 185, durationMs: 650 },
+    thought(),
+    { kind: 'read', title: '读取 helper API 说明', lineCount: 507, durationMs: 650 },
+    thought(),
+    { kind: 'write', title: '编写文件生成脚本', charCount: 1558, durationMs: 2400 },
+    { kind: 'command', title: `生成 ${format} 文件`, durationMs: 850 },
+    thought(),
+    { kind: 'command', title: '查看生成脚本与 Python 环境', durationMs: 650 },
+    thought(),
+    { kind: 'command', title: '安装 requests 依赖', durationMs: 1000 },
+    { kind: 'command', title: `重新生成 ${format} 文件`, durationMs: 850 },
+    thought(),
+    { kind: 'read', title: '读取渲染指南', lineCount: 87, durationMs: 650 },
+    wpsExportStep(doc),
+    { kind: 'image', title: '查看页面效果', detail: '灵犀根据 WPS 导出的图片检查版式与内容', durationMs: 1600 },
+    { kind: 'command', title: '保存文件', detail: `已生成 ${doc.name}`, durationMs: 500 },
+  ];
+  return steps.map((step, index) => ({ ...step, eventId: doc.id + '-process-' + index }));
+}
+
+function documentProcessSummary(steps) {
+  const count = (kinds) => steps.filter((step) => kinds.includes(step.kind)).length;
+  return `运行了 ${count(['command'])} 个命令，查看了 ${count(['read', 'image'])} 个文件，编辑了 ${count(['write'])} 个文件`;
 }
 
 function buildDocReply(type, userText) {
@@ -266,17 +296,10 @@ function buildDocReply(type, userText) {
   };
   // 演示文稿：页数据驱动，缩略图切页 + 文字编辑回写都基于它
   if (tpl.pages) { doc.pages = tpl.pages(topic); doc.cur = 0; }
+  const steps = documentProcess(doc);
   return {
-    stepsHead: '运行了 3 个命令，查看了 5 个文件，编辑了 1 个文件，搜索了 4 次',
-    steps: [
-      { title: '理解任务', detail: `解析需求：${topic}…` },
-      { title: '搜索联网', detail: '检索 4 条相关网页与资料' },
-      { title: '整理素材', detail: '归纳要点并搭建结构' },
-      { title: tpl.buildStep, detail: tpl.buildDetail },
-      wpsExportStep(doc),
-      { title: '视觉检查', detail: '灵犀根据 WPS 导出的页面图片检查版式与内容展示', durationMs: 1600 },
-      { title: '保存文件', detail: `已生成 ${name}` },
-    ],
+    stepsHead: documentProcessSummary(steps), steps,
+    process: { elapsedMs: steps.reduce((total, step) => total + step.durationMs, 0) },
     answer: tpl.answer(topic),
     reco: tpl.reco,
     // Canvas 文档对象：卡片渲染 + 右侧分屏打开

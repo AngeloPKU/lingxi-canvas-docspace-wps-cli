@@ -19,7 +19,7 @@ function checkedDelivery(reply) {
   assert.equal(reply.steps[call].toolCall.fileName, reply.doc.name);
   assert(reply.steps[call].toolCall.outputs.length > 0);
   assert.match(reply.stepsHead, /^运行了 .*个命令/);
-  assert.equal(reply.steps[call + 1].title, '视觉检查');
+  assert.equal(reply.steps[call + 1].kind, 'image');
   assert.equal(reply.steps.at(-1).title, '保存文件');
   assert(call + 1 < reply.steps.length - 1, 'Visual checking must finish before delivery');
   assert(!reply.steps[call + 1].tool, 'Lingxi performs the visual check');
@@ -50,4 +50,21 @@ test('different generations keep independent call identities including same-name
   assert.equal(first.doc.name, second.doc.name);
   const a = first.steps.find((step) => step.toolCall).toolCall, b = second.steps.find((step) => step.toolCall).toolCall;
   assert.notEqual(a.id, b.id); assert.notEqual(a.fileId, b.fileId);
+});
+
+test('document process keeps typed events, script progress metadata and matching summary', () => {
+  const context = data();
+  for (const query of ['生成一个请假条吧', '生成邀请函', '生成PPT', '生成表格']) {
+    const reply = context.buildReply(query);
+    checkedDelivery(reply);
+    assert.equal(reply.steps.length, 17);
+    assert.equal(reply.steps[0].kind, 'read');
+    assert.equal(reply.steps[0].lineCount, 35);
+    assert(reply.steps.some(step => step.kind === 'reasoning'));
+    const write = reply.steps.find(step => step.kind === 'write');
+    assert.equal(write.charCount, 1558);
+    assert.equal(new Set(reply.steps.map(step => step.eventId)).size, reply.steps.length);
+    assert.equal(reply.stepsHead, '运行了 6 个命令，查看了 5 个文件，编辑了 1 个文件');
+    assert.equal(reply.process.elapsedMs, reply.steps.reduce((sum, step) => sum + step.durationMs, 0));
+  }
 });

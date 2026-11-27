@@ -66,7 +66,7 @@ test('main generation runs branded WPS before visual inspection, delivery and ca
   const sid = document.sourceSessionId;
   await page.locator('[data-menu-id="new"]').click();
   await page.locator('[data-session-id="' + sid + '"]').click();
-  await page.locator('#feed .steps-head').click();
+  await page.locator('#feed .execution-task').click();
   assert.equal(await page.locator('#feed .step-item[data-tool="wps-cli"] .wps-cli-execution-state').innerText(), '执行完成');
   assert.equal(await page.locator('#feed .wps-cli-orbit:visible').count(), 0);
   await page.screenshot({ path: path.join(output, 'main-history.png') });
@@ -87,6 +87,9 @@ test('document mini shares the WPS identity and state with the full conversation
   await frame.locator('.preview-open-chat:visible').first().click();
   await page.waitForSelector('#feed .step-item[data-tool="wps-cli"].running', { state: 'attached' });
   assert.equal(await page.locator('#feed .step-item[data-tool="wps-cli"].running .wps-cli-execution-state').innerText(), '执行中');
+  assert.equal(await page.locator('#feed .execution-task-label').last().innerText(), '正在处理中');
+  assert.equal(await page.locator('#feed .step-item[data-kind="write"] .step-status').last().innerText(), '1558 个字符');
+  assert(await page.locator('#feed .wps-cli-header-mark:not([hidden]) > img').isVisible());
   await frame.waitForFunction(() => !document.querySelector('.mic-btn[data-send="chat"]').disabled);
   await page.waitForFunction(() => !document.querySelector('.mic-btn[data-send="chat"]').disabled);
   const newest = page.locator('#feed .step-item[data-tool="wps-cli"]').last();
@@ -107,7 +110,7 @@ test('streamed steps, header, independent call details and fullscreen file draft
   await page.waitForFunction(() => document.querySelectorAll('#feed .step-item').length === 2);
   assert.equal(await page.locator('#feed .step-item.pending').count(), 0);
   await page.waitForSelector('#feed .step-item[data-tool="wps-cli"].running');
-  assert.equal(await page.locator('#feed .step-item').count(), 5);
+  assert.equal(await page.locator('#feed .step-item').count(), 15);
   const firstRow = page.locator('#feed .step-item[data-tool="wps-cli"]').first(), firstBlock = page.locator('#feed .ai-block').first();
   const firstCall = await firstRow.getAttribute('data-call-id');
   await firstBlock.locator('.steps-toggle').click();
@@ -128,9 +131,10 @@ test('streamed steps, header, independent call details and fullscreen file draft
   await page.waitForSelector('#feed .step-item[data-tool="wps-cli"].done');
   assert((await firstDetail.locator('.wps-cli-output').innerText()).includes('6 张'));
   await page.waitForFunction(() => !document.querySelector('.mic-btn[data-send="chat"]').disabled);
-  assert((await firstBlock.locator('.sh-text').innerText()).startsWith('运行了 3 个命令'));
-  assert(await firstBlock.locator('.wps-cli-provenance').isVisible());
-  await firstBlock.locator('.wps-cli-provenance').click(); assert(await firstDetail.evaluate(node => node.open));
+  assert((await firstBlock.locator('.sh-text').innerText()).startsWith('运行了 6 个命令'));
+  assert(await firstBlock.locator('.execution-capability').isVisible());
+  assert.equal(await firstBlock.locator('.wps-cli-provenance').isVisible(), false);
+  await firstBlock.locator('.execution-task').click(); assert(await firstDetail.evaluate(node => node.open));
 
   await page.locator('#chat-input').fill('生成销售预测表格'); await page.locator('.mic-btn[data-send="chat"]').click();
   await page.waitForSelector('#feed .step-item[data-tool="wps-cli"].running');
@@ -147,6 +151,7 @@ test('streamed steps, header, independent call details and fullscreen file draft
   assert.equal(await secondDetail.evaluate(node => node.open), false);
   await page.waitForFunction(() => !document.querySelector('.mic-btn[data-send="chat"]').disabled);
   assert.equal(await secondDetail.evaluate(node => node.open), false, 'A streaming update respects a manually collapsed detail');
+  await page.locator('#feed .ai-block').last().locator('.execution-task').click();
   await secondRow.locator('.wps-cli-call-row').click(); assert(await secondDetail.evaluate(node => node.open));
   assert((await secondDetail.locator('.wps-cli-output').innerText()).includes('3 张'));
 
@@ -155,6 +160,7 @@ test('streamed steps, header, independent call details and fullscreen file draft
   await page.locator('#btn-canvas-expand').click();
   await page.locator('#chat-input').fill('保留这段未发送草稿');
   if (!await page.locator('#fr-body').isVisible()) await page.locator('#fr-expand').click();
+  if (!await page.locator('#fr-stream .execution-process-body').isVisible()) await page.locator('#fr-stream .execution-task').click();
   await page.locator('#fr-stream .wps-cli-call-row').click();
   await page.waitForFunction(() => !document.querySelector('.main').classList.contains('canvas-full'));
   assert.equal(await page.locator('#chat-input').innerText(), '保留这段未发送草稿');
@@ -187,7 +193,8 @@ test('preview-call click opens parent workbench and respects collapsed streaming
   assert((await detail.locator('.wps-cli-output').innerText()).includes('6 张'));
   assert(await detail.evaluate(node => node.open));
   await frame.waitForFunction(() => !document.querySelector('.mic-btn[data-send="chat"]').disabled);
-  await page.waitForSelector('#feed .wps-cli-provenance:not([hidden])');
+  await page.waitForSelector('#feed .execution-capability:not([hidden])');
+  assert.equal(await page.locator('#feed .execution-task').getAttribute('aria-expanded'), 'false');
   assert.equal(await page.locator('#ds-preview-cloud-funnel').count(), 1, 'The source document tab remains open');
   const productId = await page.locator('#feed .doc-card').getAttribute('data-document-id');
   assert((await page.evaluate(id => Docspace.makePreviewDoc(id), productId)).sourceSessionId);
@@ -204,11 +211,11 @@ test('thinking-scroll follows appended steps, pauses for reading and resumes at 
   await page.locator('#chat-scroll').hover(); await page.mouse.wheel(0, -240); await page.waitForTimeout(200);
   const readingTop = await page.locator('#chat-scroll').evaluate(node => node.scrollTop);
   assert(await gap() > 100);
-  await page.waitForFunction(() => [...document.querySelectorAll('#feed .step-item.running .step-title')].some(node => node.textContent === '视觉检查'));
+  await page.waitForFunction(() => [...document.querySelectorAll('#feed .step-item.running .step-title')].some(node => node.textContent === '查看页面效果'));
   assert(Math.abs(await page.locator('#chat-scroll').evaluate(node => node.scrollTop) - readingTop) < 3, 'A new step preserves the position chosen by the reader');
   await page.locator('#chat-scroll').hover(); await page.mouse.wheel(0, 10000);
   await page.waitForFunction(() => { const node = document.querySelector('#chat-scroll'); return node.scrollHeight - node.clientHeight - node.scrollTop < 3; });
-  await page.waitForFunction(() => [...document.querySelectorAll('#feed .ai-block')].at(-1).querySelectorAll('.step-item').length === 7);
+  await page.waitForFunction(() => [...document.querySelectorAll('#feed .ai-block')].at(-1).querySelectorAll('.step-item').length === 17);
   await page.waitForFunction(() => { const node = document.querySelector('#chat-scroll'); return node.scrollHeight - node.clientHeight - node.scrollTop < 3; });
   await page.waitForFunction(() => !document.querySelector('.mic-btn[data-send="chat"]').disabled);
   assert(await gap() < 3, 'Normal reply output continues following the restored tail');
@@ -229,10 +236,10 @@ test('thinking-scroll follows the mini and preserves manual reading across linke
   await frame.waitForFunction(() => { const node = document.querySelector('#fr-body'); return node.scrollHeight > node.clientHeight && node.scrollHeight - node.clientHeight - node.scrollTop < 3; });
   await frame.locator('#fr-body').hover(); await page.mouse.wheel(0, -100); await page.waitForTimeout(200);
   const readingTop = await frame.locator('#fr-body').evaluate(node => node.scrollTop);
-  await frame.waitForFunction(() => [...document.querySelectorAll('#fr-stream .step-item.running .step-title')].some(node => node.textContent === '视觉检查'));
+  await frame.waitForFunction(() => [...document.querySelectorAll('#fr-stream .step-item.running .step-title')].some(node => node.textContent === '查看页面效果'));
   assert(Math.abs(await frame.locator('#fr-body').evaluate(node => node.scrollTop) - readingTop) < 3);
   await frame.locator('#fr-body').hover(); await page.mouse.wheel(0, 10000);
-  await frame.waitForFunction(() => document.querySelectorAll('#fr-stream .step-item').length === 7);
+  await frame.waitForFunction(() => document.querySelectorAll('#fr-stream .step-item').length === 17);
   await frame.waitForFunction(() => { const node = document.querySelector('#fr-body'); return node.scrollHeight - node.clientHeight - node.scrollTop < 3; });
   await frame.locator('.preview-open-chat:visible').first().click();
   await page.waitForSelector('#feed .step-item[data-tool="wps-cli"]', { state: 'attached' });
@@ -240,6 +247,119 @@ test('thinking-scroll follows the mini and preserves manual reading across linke
   const parentTop = await page.locator('#chat-scroll').evaluate(node => node.scrollTop);
   assert(await frame.locator('.mic-btn[data-send="chat"]').isDisabled(), 'The linked answer is still streaming');
   await frame.waitForFunction(() => !document.querySelector('.mic-btn[data-send="chat"]').disabled);
-  await page.locator('#feed .ai-block').last().locator('.wps-cli-provenance').waitFor({ state: 'visible' });
+  await page.locator('#feed .ai-block').last().locator('.execution-capability').waitFor({ state: 'visible' });
   assert(Math.abs(await page.locator('#chat-scroll').evaluate(node => node.scrollTop) - parentTop) < 3, 'Incoming message rebuilds preserve the paused reading position');
+});
+
+test('online-style process keeps task timing, typed rows, live writing and both WPS identities', { timeout: 45000 }, async t => {
+  const page = await pageFor(t);
+  await page.locator('[data-menu-id="new"]').click();
+  await page.locator('#home-input').fill('生成一个请假条吧');
+  await page.locator('[data-send="home"]').click();
+  const block = page.locator('#feed .execution-process');
+  await block.locator('.execution-task').waitFor();
+  assert.equal(await block.locator('.execution-task-label').innerText(), '正在处理中');
+  assert.equal(await block.evaluate(node => node.children[0].className), 'execution-task');
+  assert.equal(await block.evaluate(node => node.children[1].className), 'execution-process-body');
+  await block.locator('.step-item[data-kind="read"]').first().waitFor();
+  assert.equal(await block.locator('.step-item[data-kind="read"] .step-status').first().innerText(), '35 行');
+  assert.equal(await block.locator('.step-item').count(), 1);
+  await block.locator('.step-item[data-kind="write"].running').waitFor();
+  const script = block.locator('.step-item[data-kind="write"]');
+  await page.waitForFunction(() => {
+    const node = document.querySelector('#feed .step-item[data-kind="write"] .step-status');
+    const count = parseInt(node?.textContent); return count > 0 && count < 1558;
+  });
+  const written = parseInt(await script.locator('.step-status').innerText());
+  assert(written > 0 && written < 1558);
+  assert.equal(await block.locator('.sh-text').innerText(), '编写文件生成脚本');
+  const scriptIcon = await script.locator('.st-ic img').getAttribute('src');
+  assert((await block.locator('.execution-task-elapsed').innerText()) !== '已耗时0秒');
+  await page.screenshot({ path: path.join(output, 'process-writing.png') });
+  await block.locator('.step-item[data-tool="wps-cli"].running').waitFor();
+  assert.equal(await script.locator('.step-status').innerText(), '1558 个字符');
+  assert.equal(await script.locator('.st-ic img').getAttribute('src'), scriptIcon);
+  assert.equal(await block.locator('.sh-text').innerText(), '调用 WPS CLI 导出图片');
+  assert(await block.locator('.wps-cli-header-mark > img').isVisible());
+  assert(await block.locator('.step-item[data-tool="wps-cli"] .wps-cli-mark > img').isVisible());
+  assert.equal(await block.locator('.st-ic').filter({ hasText: '✓' }).count(), 0);
+  assert.equal(await block.locator('.step-item[data-kind="reasoning"].done').count(), 5);
+  await page.screenshot({ path: path.join(output, 'process-wps-both-positions.png') });
+  await block.locator('.steps-toggle').click();
+  assert(await block.locator('.wps-cli-header-mark .wps-cli-orbit').isVisible());
+  await block.locator('.steps-toggle').click();
+  await block.locator('.step-item[data-kind="image"].running').waitFor();
+  assert.equal(await block.locator('.sh-text').innerText(), '查看页面效果');
+  assert.equal(await block.locator('.wps-cli-header-mark').isVisible(), false);
+  assert(await block.locator('.step-item[data-tool="wps-cli"] .wps-cli-mark > img').isVisible());
+  await page.waitForFunction(() => !document.querySelector('.mic-btn[data-send="chat"]').disabled);
+  assert.equal(await block.locator('.execution-task-label').innerText(), '任务已完成');
+  assert.equal(await block.locator('.step-item').count(), 17);
+  assert.equal(await block.locator('.execution-summary').textContent(), '运行了 6 个命令，查看了 5 个文件，编辑了 1 个文件，其中调用了1次 WPS CLI');
+  assert.equal(await block.locator('.execution-task').getAttribute('aria-expanded'), 'false');
+  assert.equal(await block.locator('.execution-process-body').isVisible(), false);
+  assert(await block.locator('.execution-capability').isVisible());
+  assert(await block.locator('.answer').isVisible());
+  assert(await block.locator('.doc-card').isVisible());
+  await page.screenshot({ path: path.join(output, 'completion-avatar-collapsed.png') });
+  await block.locator('.execution-task').click();
+  assert(await block.locator('.execution-process-body').isVisible());
+  assert.equal(await block.locator('.execution-summary').evaluate(node => getComputedStyle(node).whiteSpace), 'nowrap');
+  assert.equal(await block.locator('.steps-head .wps-cli-provenance').isVisible(), false);
+  const elapsed = await block.locator('.execution-task-elapsed').innerText();
+  await page.waitForTimeout(1100);
+  assert.equal(await block.locator('.execution-task-elapsed').innerText(), elapsed, 'Completed task time is frozen');
+  await page.screenshot({ path: path.join(output, 'process-completed.png') });
+});
+
+test('completion badge counts executed WPS calls and keeps history and keyboard toggles stable', { timeout: 30000 }, async t => {
+  for (const count of [0, 2]) {
+    const page = await pageFor(t);
+    await page.evaluate(count => {
+      const build = window.buildReply;
+      window.buildReply = text => {
+        const reply = build(text);
+        if (!reply.doc) return reply;
+        const index = reply.steps.findIndex(step => step.tool === 'wps-cli');
+        if (count === 0) reply.steps.splice(index, 1);
+        else reply.steps.splice(index + 1, 0, { ...reply.steps[index], eventId: reply.steps[index].eventId + '-retry', toolCall: { ...reply.steps[index].toolCall, id: reply.steps[index].toolCall.id + '-retry' } });
+        reply.steps.forEach(step => { step.durationMs = 20; });
+        reply.stepsHead = documentProcessSummary(reply.steps); reply.answer = '文件已生成。';
+        return reply;
+      };
+      window.badgeAttachments = 0;
+      new MutationObserver(records => records.forEach(record => {
+        if (record.target.matches('.execution-capability') && record.target.classList.contains('is-attaching') && !(record.oldValue || '').includes('is-attaching')) window.badgeAttachments++;
+      })).observe(document.querySelector('#feed'), { subtree: true, attributes: true, attributeFilter: ['class'], attributeOldValue: true });
+    }, count);
+    await page.locator('[data-menu-id="new"]').click();
+    await page.locator('#home-input').fill('生成文档'); await page.locator('[data-send="home"]').click();
+    await page.waitForFunction(() => document.querySelector('#feed .execution-task-label')?.textContent === '任务已完成');
+    await page.waitForFunction(() => !document.querySelector('.mic-btn[data-send="chat"]').disabled);
+    const task = page.locator('#feed .execution-task'), body = page.locator('#feed .execution-process-body'), badge = page.locator('#feed .execution-capability');
+    assert.equal(await task.getAttribute('aria-expanded'), 'false');
+    assert.equal(await task.getAttribute('data-wps-count'), String(count));
+    assert.equal(await badge.isVisible(), count > 0);
+    if (count) {
+      await badge.hover();
+      assert((await page.locator('#wps-cli-proof-tip').innerText()).includes('调用了 2 次 WPS CLI'));
+      await badge.click();
+      assert(await body.isVisible(), 'The avatar badge expands the process rather than navigating to details');
+      assert.equal(await page.locator('#canvas-panel').isVisible(), false);
+      assert((await page.locator('#feed .execution-summary').innerText()).endsWith('其中调用了2次 WPS CLI'));
+    } else {
+      await task.click(); assert(await body.isVisible());
+      assert(!(await page.locator('#feed .execution-summary').innerText()).includes('WPS CLI'));
+    }
+    await task.focus(); await page.keyboard.press('Enter'); assert.equal(await body.isVisible(), false);
+    await page.waitForTimeout(300);
+    assert.equal(await badge.evaluate(node => node.classList.contains('is-attaching')), false);
+    assert.equal(await page.evaluate(() => window.badgeAttachments), count ? 1 : 0);
+    const documentId = await page.locator('#feed .doc-card').getAttribute('data-document-id');
+    const sid = await page.evaluate(id => Docspace.makePreviewDoc(id).sourceSessionId, documentId);
+    await page.locator('[data-menu-id="new"]').click(); await page.locator('[data-session-id="' + sid + '"]').click();
+    assert.equal(await task.getAttribute('aria-expanded'), 'false');
+    assert.equal(await badge.evaluate(node => node.classList.contains('is-attaching')), false, 'History does not replay completion motion');
+    await task.click(); assert(await body.isVisible());
+  }
 });

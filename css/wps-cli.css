@@ -47,3 +47,36 @@
 .view-chat.wps-details-open .chat-col { transition: none; }
 @keyframes wps-cli-step-append { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 @media (prefers-reduced-motion: reduce) { .step-item[data-arriving="true"] { animation: none; } }
+
+/* Document execution process: task status, current operation and typed event rows. */
+.execution-process { --execution-surface: var(--main-bg); }
+#fr-stream .execution-process { --execution-surface: var(--composer-bg); }
+.execution-task { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 40px; padding: 0 0 12px; margin-bottom: 16px; border-bottom: 1px solid var(--kd-color-line-light); font-size: var(--kd-font-size-base); color: var(--kd-color-text-primary); text-align: left; cursor: default; }
+.execution-avatar { position: relative; display: inline-flex; width: 28px; height: 28px; margin-right: 4px; flex: 0 0 28px; }
+.execution-avatar > img { width: 28px; height: 28px; }
+.execution-capability { position: absolute; right: -4px; bottom: -4px; display: flex; align-items: center; justify-content: center; width: 16px; height: 16px; border: 2px solid var(--execution-surface); border-radius: var(--kd-border-radius-circle); background: var(--execution-surface); }
+.execution-capability img { width: 12px; height: 12px; }
+.execution-capability.is-attaching { animation: execution-capability-attach 240ms cubic-bezier(.2,.7,.3,1) both; }
+.execution-task-elapsed { color: var(--kd-color-text-secondary); font-size: var(--kd-font-size-small); }
+.execution-task-arrow { width: 16px; height: 16px; flex-shrink: 0; opacity: .72; transition: transform var(--kd-time-fast) var(--kd-easing-ease); }
+.execution-task[aria-expanded="true"] .execution-task-arrow { transform: rotate(90deg); }
+.execution-complete .execution-task { min-height: 44px; padding: 8px 0; margin-bottom: 0; border-bottom: 0; cursor: pointer; }
+.execution-task:focus-visible { outline: 2px solid var(--kd-color-line-public); outline-offset: 2px; border-radius: var(--kd-border-radius-middle); }
+.execution-complete .execution-process-body { margin: 8px 0 20px 44px; min-width: 0; }
+.execution-summary { min-width: 0; flex: 1 1 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: var(--kd-font-size-sub-base); line-height: var(--kd-line-height-base); color: var(--kd-color-text-secondary); }
+.execution-process .steps-head { gap: 8px; }
+.execution-process .steps-head .sh-text { font-size: var(--kd-font-size-sub-base); font-weight: var(--kd-font-weight-regular); line-height: var(--kd-line-height-base); color: var(--kd-color-text-secondary); }
+.execution-process .steps-toggle { gap: 8px; }
+.execution-current-icon { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; flex-shrink: 0; }
+.execution-current-icon img { opacity: .72; }
+.execution-process .steps-detail { margin: 8px 0 0 12px; padding-left: 12px; border-left: 1px solid var(--kd-color-line-regular); }
+.execution-process .step-item { gap: 8px; min-height: 32px; padding: 4px 0; color: var(--kd-color-text-secondary); font-size: var(--kd-font-size-sub-base); }
+.execution-process .step-item .step-title { min-width: 0; overflow-wrap: anywhere; }
+.execution-process .step-item .st-ic { color: var(--kd-color-text-secondary); animation: none; }
+.execution-process .step-item .st-ic > img { opacity: .72; }
+.execution-process .step-item .step-status { font-size: var(--kd-font-size-small); color: var(--kd-color-text-secondary); white-space: nowrap; }
+.execution-process .step-item[data-tool="wps-cli"] .step-title { color: var(--kd-color-text-primary); }
+.execution-process .step-item[data-tool="wps-cli"] { padding: 0; }
+.execution-process .step-item[data-kind="reasoning"].running .step-title { color: var(--kd-color-text-secondary); }
+@keyframes execution-capability-attach { from { opacity: 0; transform: translate(-4px, -4px) scale(.84); } to { opacity: 1; transform: translate(0, 0) scale(1); } }
+@media (prefers-reduced-motion: reduce) { .execution-capability.is-attaching { animation: none; } .execution-task-arrow { transition: none; } }
