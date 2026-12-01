@@ -890,8 +890,8 @@
     toggle.appendChild(arrow); head.appendChild(toggle);
     const proof = el('button', 'kd-button kd-button-light kd-button-sm wps-cli-provenance');
     proof.type = 'button'; proof.hidden = true;
-    proof.append(img('wps_cli_logo', 16), el('span', '', 'WPS CLI'));
-    proof.setAttribute('aria-label', '查看本次 WPS CLI 调用记录');
+    proof.append(img('wps_cli_logo', 16), el('span', '', 'WPS原生能力'));
+    proof.setAttribute('aria-label', '查看本次WPS原生能力调用记录');
     const hideProofTip = () => { if (wpsProofTip) wpsProofTip.hidden = true; };
     proof.addEventListener('mouseenter', () => showWpsProofTip(proof));
     proof.addEventListener('focus', () => showWpsProofTip(proof));
@@ -955,7 +955,7 @@
       };
       const showCapabilityTip = () => {
         const count = Number(task.dataset.wpsCount);
-        if (sh.block.dataset.streaming === 'false' && count) showWpsProofTip(task, '灵犀在本次任务中调用了 ' + count + ' 次 WPS CLI');
+        if (sh.block.dataset.streaming === 'false' && count) showWpsProofTip(task, '灵犀在本次任务中调用了 ' + count + ' 次WPS原生能力');
       };
       avatar.addEventListener('mouseenter', showCapabilityTip);
       task.addEventListener('focus', showCapabilityTip);
@@ -991,7 +991,7 @@
     task.tabIndex = active ? -1 : 0;
     task.setAttribute('aria-disabled', String(active));
     task.setAttribute('aria-expanded', String(active || view.expanded));
-    task.setAttribute('aria-label', active ? '任务正在处理中' : '任务已完成，' + task.querySelector('.execution-task-elapsed').textContent + (count ? '，灵犀调用了 ' + count + ' 次 WPS CLI' : '') + '，' + (view.expanded ? '收起' : '展开') + '执行过程');
+    task.setAttribute('aria-label', active ? '任务正在处理中' : '任务已完成，' + task.querySelector('.execution-task-elapsed').textContent + (count ? '，灵犀调用了 ' + count + ' 次WPS原生能力' : '') + '，' + (view.expanded ? '收起' : '展开') + '执行过程');
     task.querySelector('.execution-task-arrow').hidden = active;
     badge.hidden = active || count === 0;
     body.hidden = !active && !view.expanded;
@@ -1045,9 +1045,9 @@
     node.setAttribute('aria-label', node.querySelector('.step-title').textContent + (text ? '，' + text : active ? '，执行中' : ''));
   }
 
-  function showWpsProofTip(button, text = '本次调用了 WPS CLI：导出图片。点击查看调用详情。') {
+  function showWpsProofTip(button, text = '本次调用WPS原生能力：导出图片。点击查看调用详情。') {
     if (!wpsProofTip) {
-      wpsProofTip = el('div', 'kd-tooltip-content wps-cli-proof-tip', '本次调用了 WPS CLI：导出图片。点击查看调用详情。');
+      wpsProofTip = el('div', 'kd-tooltip-content wps-cli-proof-tip', '本次调用WPS原生能力：导出图片。点击查看调用详情。');
       wpsProofTip.id = 'wps-cli-proof-tip'; wpsProofTip.setAttribute('role', 'tooltip'); document.body.appendChild(wpsProofTip);
     }
     wpsProofTip.textContent = text;
@@ -1146,7 +1146,7 @@
       const target = s.tool === 'wps-cli' ? el('button', 'wps-cli-call-row') : it;
       if (s.tool === 'wps-cli') {
         target.type = 'button'; it.dataset.callId = s.toolCall?.id || '';
-        target.setAttribute('aria-label', '查看 WPS CLI 导出图片的调用详情');
+        target.setAttribute('aria-label', s.title + '，查看调用详情');
         target.setAttribute('aria-controls', 'canvas-panel');
         target.onclick = () => openWpsCall(s.toolCall?.id, it.closest('.ai-block')?.dataset.messageId);
         it.appendChild(target);
@@ -1602,7 +1602,7 @@
     if (step.state === 'done') {
       const outputs = call.outputs || [];
       result.appendChild(el('div', 'wps-cli-output-status', outputs.length ? '已导出 ' + outputs.length + ' 张页面图片' : '页面图片已导出'));
-      result.appendChild(el('p', 'wps-cli-output-note', 'WPS CLI 调用已完成，灵犀使用这些图片继续检查。'));
+      result.appendChild(el('p', 'wps-cli-output-note', 'WPS原生能力调用已完成，灵犀使用这些图片继续检查。'));
       if (outputs.length) { const files = el('div', 'wps-cli-output-files'); outputs.forEach((name) => files.appendChild(el('span', '', esc(name)))); result.appendChild(files); }
     } else result.appendChild(el('div', 'wps-cli-output-status', step.state === 'error' ? '本次导出未能完成' : '正在导出页面图片…'));
     body.appendChild(result); return body;
@@ -2766,7 +2766,7 @@
     for (let index = 0; index < reply.steps.length; index++) {
       reply.steps[index].state = 'running';
       const node = renderSteps(sh.detail, [reply.steps[index]], true)[0];
-      sh.headText.textContent = reply.steps[index].tool === 'wps-cli' ? '正在调用 WPS CLI 导出图片' : '正在执行：' + reply.steps[index].title;
+      sh.headText.textContent = reply.steps[index].tool === 'wps-cli' ? reply.steps[index].title : '正在执行：' + reply.steps[index].title;
       setStepState(node, 'running');
       const step = reply.steps[index], ticks = step.kind === 'write' ? 8 : 1;
       for (let tick = 1; tick <= ticks; tick++) {

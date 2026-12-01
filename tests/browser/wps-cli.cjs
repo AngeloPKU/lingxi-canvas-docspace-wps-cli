@@ -282,7 +282,8 @@ test('online-style process keeps task timing, typed rows, live writing and both 
   await block.locator('.step-item[data-tool="wps-cli"].running').waitFor();
   assert.equal(await script.locator('.step-status').innerText(), '1558 个字符');
   assert.equal(await script.locator('.st-ic img').getAttribute('src'), scriptIcon);
-  assert.equal(await block.locator('.sh-text').innerText(), '调用 WPS CLI 导出图片');
+  assert.equal(await block.locator('.sh-text').innerText(), '调用WPS原生能力导出图片');
+  assert.equal(await block.locator('.step-item[data-tool="wps-cli"] .step-title').innerText(), '调用WPS原生能力导出图片');
   assert(await block.locator('.wps-cli-header-mark > img').isVisible());
   assert(await block.locator('.step-item[data-tool="wps-cli"] .wps-cli-mark > img').isVisible());
   assert.equal(await block.locator('.st-ic').filter({ hasText: '✓' }).count(), 0);
@@ -355,7 +356,7 @@ test('completion badge counts executed WPS calls and keeps history and keyboard 
     const selectedNote = count ? await page.locator('#feed .execution-summary-note').textContent() : '';
     if (count) {
       await badge.hover();
-      assert((await page.locator('#wps-cli-proof-tip').innerText()).includes('调用了 2 次 WPS CLI'));
+      assert((await page.locator('#wps-cli-proof-tip').innerText()).includes('调用了 2 次WPS原生能力'));
       await badge.click();
       assert(await body.isVisible(), 'The avatar badge expands the process rather than navigating to details');
       assert.equal(await page.locator('#canvas-panel').isVisible(), false);

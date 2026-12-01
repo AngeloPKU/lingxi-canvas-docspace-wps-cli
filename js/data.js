@@ -238,7 +238,7 @@ function extractDocTopic(text) {
 function wpsExportStep(doc) {
   const count = doc.pages?.length || doc.sheets?.length || 1;
   return {
-    kind: 'command', tool: 'wps-cli', title: '调用 WPS CLI 导出图片',
+    kind: 'command', tool: 'wps-cli', title: '调用WPS原生能力导出图片',
     detail: '使用 WPS 原生渲染，将文件页面导出为图片', durationMs: 8000,
     toolCall: {
       id: 'wps-export-' + doc.id, fileId: doc.id, fileName: doc.name,

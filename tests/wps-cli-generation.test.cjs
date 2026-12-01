@@ -13,7 +13,7 @@ function checkedDelivery(reply) {
   const call = reply.steps.findIndex((step) => step.tool === 'wps-cli');
   assert(call > 0, 'WPS must run after file construction');
   assert.equal(reply.steps.filter((step) => step.tool === 'wps-cli').length, 1);
-  assert.equal(reply.steps[call].title, '调用 WPS CLI 导出图片');
+  assert.equal(reply.steps[call].title, '调用WPS原生能力导出图片');
   assert.equal(reply.steps[call].durationMs, 8000);
   assert.equal(reply.steps[call].toolCall.fileId, reply.doc.id);
   assert.equal(reply.steps[call].toolCall.fileName, reply.doc.name);
