@@ -174,3 +174,34 @@ test('PPT website and video show exit capsules from either entry and keep draft 
   }
  }
 });
+
+test('original secondary surface and composer footer remain consistent in every creation mode',async t=>{
+ const p=await pageFor(t);
+ const sidebar=await p.locator('.hp-workspace').evaluate(n=>{const s=getComputedStyle(n);return {background:s.backgroundColor,corner:s.borderTopLeftRadius};});
+ assert.equal(sidebar.background,'rgb(250, 250, 250)');assert.equal(sidebar.corner,'12px');
+ assert.notEqual(sidebar.background,await p.locator('.window').evaluate(n=>getComputedStyle(n).backgroundColor));
+ await p.locator('#home-input').fill('原稿底部环境栏');
+ for(const mode of ['home','ppt','site','video','image','data']){
+  if(mode!=='home')await p.locator('[data-home-mode="'+mode+'"]').click();
+  const body=await p.locator('#hp-shared-composer .composer').boundingBox(),footer=await p.locator('#hp-shared-composer .hp-environment').boundingBox();
+  assert(footer.y>=body.y+body.height+3,'Environment and project row stays below the composer in '+mode);
+  assert(footer.y+footer.height<=1080,'Footer stays inside the viewport in '+mode);
+  assert.equal(await p.locator('#home-input').inputValue(),'原稿底部环境栏');
+  if(mode!=='home')await p.locator('#hp-capability').click();
+ }
+ await p.locator('#btn-collapse').click();assert.equal(await p.locator('.hp-workspace').evaluate(n=>getComputedStyle(n).borderTopLeftRadius),'12px');
+});
+
+test('original Main Section clips both panels and has no straight line across the rounded corner',async t=>{
+ const p=await pageFor(t);
+ assert.equal(await p.locator('.hp-workspace-content>#secondary-sidebar').count(),1);
+ assert.equal(await p.locator('.hp-workspace-content>main.main').count(),1);
+ for(const compact of [false,true]){
+  if(compact){await p.locator('#hp-primary-toggle').hover();await p.locator('#hp-primary-toggle').click();await p.waitForTimeout(220);}
+  const outline=await p.locator('.hp-workspace').evaluate(n=>({radius:getComputedStyle(n).borderTopLeftRadius,clip:getComputedStyle(n.firstElementChild).overflow,stroke:getComputedStyle(n,'::after').borderTopWidth}));
+  assert.deepEqual(outline,{radius:'12px',clip:'hidden',stroke:'1px'});
+  const sidebar=await p.locator('#secondary-sidebar').evaluate(n=>({border:getComputedStyle(n).borderTopWidth,bg:getComputedStyle(n).backgroundColor}));
+  assert.deepEqual(sidebar,{border:'0px',bg:'rgba(0, 0, 0, 0)'});
+  assert.equal(await p.locator('.hp-nav-boundary').evaluate(n=>getComputedStyle(n,'::before').content),'none');
+ }
+});
