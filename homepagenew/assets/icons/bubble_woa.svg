@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" requiredCustomFeatures="data-kd-color-scheme" km_stroke-width="1" km_darkmode="true"><desc>协作气泡_消息_聊天</desc><style>
+    .kd-stroke-width-icon-regular { 
+       stroke-width: var(--kd-stroke-width-icon-regular, 1px)
+    }
+    .kd-color-icon-primary {
+       fill: var(--kd-color-icon-primary, #333333);
+       stroke: var(--kd-color-icon-primary, #333333);
+       km_fill: #333333;
+       km_stroke: #333333;
+       km_darkmode_fill: #C7C7C7;
+       km_darkmode_stroke: #C7C7C7; 
+    }</style><g id="group-0" class="kd-color-icon-primary kd-stroke-width-icon-regular"><path id="Ellipse 465" d="M6.5 12.12C9.53757 12.12 12 9.85456 12 7.06C12 4.26544 9.53757 2 6.5 2C3.46243 2 1 4.26544 1 7.06C1 8.83632 1.9949 10.3988 3.5 11.3017V13.4844C3.5 13.4917 3.50755 13.4965 3.51418 13.4935L6.5 12.12Z" fill="none" vector-effect="non-scaling-stroke" stroke-linejoin="round"/><path id="Ellipse 466" d="M8.12305 11.7791C8.85037 12.419 9.87028 12.8169 10.9995 12.8169L13.4855 14.0851C13.4921 14.0885 13.5 14.0837 13.5 14.0762L13.4995 12.0709C14.4139 11.4475 14.9995 10.4896 14.9995 9.41539C14.9995 7.78763 13.655 6.42691 11.8588 6.09253" fill="none" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></g></svg>

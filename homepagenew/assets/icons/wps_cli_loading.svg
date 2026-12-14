@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" requiredCustomFeatures="data-kd-color-scheme" km_stroke-width="1" km_darkmode="true"><desc>加载_loading</desc>
+    <desc>加载</desc>
+    <style>
+        .kd-stroke-width-icon-regular { 
+            stroke-width: var(--kd-stroke-width-icon-regular, 1px);
+        }
+        .kd-color-icon-info {
+            color: var(--kd-color-icon-info, #1F69E0); /* currentColor 依赖 color 属性 */
+       km_stroke: #1F69E0;
+       km_darkmode_stroke: #ffffff; 
+        }
+    </style>
+
+<g id="group-0" class="kd-stroke-width-icon-regular kd-color-icon-info">
+<path id="Vector" d="M8 14C8.34071 14 8.67479 13.9716 9 13.917" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="currentColor" vector-effect="non-scaling-stroke"/>
+</g>
+<g id="group-1" class="kd-stroke-width-icon-regular kd-color-icon-info">
+<path id="Vector_2" d="M8 14C11.3137 14 14 11.3137 14 7.99996C14 4.6863 11.3137 2 8 2" stroke="url(#paint0_linear_852_247)" stroke-linejoin="round" fill="none" vector-effect="non-scaling-stroke"/>
+        <defs>
+<linearGradient id="paint0_linear_852_247" x1="8" y1="12" x2="8" y2="3" gradientUnits="userSpaceOnUse">
+                <stop offset="0" stop-color="currentColor"/>
+                <stop offset="1" stop-color="currentColor" stop-opacity="0.5"/>
+            </linearGradient>
+        </defs>
+</g>
+    <g id="group-2" class="kd-stroke-width-icon-regular kd-color-icon-info">
+<path id="area3" d="M8 2C4.68629 2 2 4.6863 2 8C2 11.3137 4.68629 14 8 14" stroke="url(#paint1_linear_852_247)" stroke-linejoin="round" fill="none" vector-effect="non-scaling-stroke"/>
+        <defs>
+<linearGradient id="paint1_linear_852_247" x1="7.5" y1="14" x2="8" y2="3" gradientUnits="userSpaceOnUse">
+                <stop offset="0" stop-color="currentColor" stop-opacity="0"/>
+                <stop offset="1" stop-color="currentColor" stop-opacity="0.5"/>
+            </linearGradient>
+        </defs>
+</g>
+</svg>
