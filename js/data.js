@@ -1,40 +1,25 @@
 /* ============ Mock 数据（文案取自设计稿） ============ */
 
-// 侧边栏菜单：第一组无标题（新任务/办公专区/技能/定时任务/频道/文档空间），后续分组
+// 二级任务栏：新任务、助理、项目、群聊和统一历史任务。
 const MENU = [
-  {
-    items: [
-      { id: 'new', icon: 'symbol_cross', text: '新任务', action: 'newChat' },
-      { id: 'office', icon: 'pen', text: '办公专区', arrow: true },
-      { id: 'skill', icon: 'lightning', text: '技能', action: 'toast', toast: '原型演示：技能列表暂未接入' },
-      { id: 'timer', icon: 'clock', text: '定时任务', action: 'toast', toast: '原型演示：定时任务暂未接入' },
-      { id: 'channel', icon: 'plug', text: '频道', action: 'toast', toast: '原型演示：频道暂未接入' },
-      { id: 'docspace', icon: 'doc_file', text: '文档空间', action: 'docspace' },
-    ],
-  },
-  {
-    title: '项目', add: 'symbol_cross',
-    items: [
-      { id: 'p1', icon: 'folder', text: '苹果和谷歌合作的具体时间是什么时候？…', song: true, action: 'openSeed', seed: 0 },
-      { id: 'p2', icon: 'folder', text: '期中考试试卷草稿评估', action: 'openSeed', seed: 1 },
-    ],
-  },
-  {
-    title: '群聊',
-    items: [
-      { id: 'g1', text: '苹果和谷歌合作的具体时间是什么时候？…', song: true, action: 'toast', toast: '原型演示：群聊暂未接入' },
-    ],
-  },
-  {
-    title: '历史任务', act: 'filter_mail', dynamic: true,
-    items: [
-      { id: 'r1', text: '苹果和谷歌合作的具体时间是什么时候？…', song: true, pin: true, action: 'openSeed', seed: 0 },
-      { id: 'r2', text: '灵犀技能列表按工作场景推荐说明', action: 'openSeed', seed: 2 },
-      { id: 'r3', text: '期中考试试卷草稿评估', action: 'openSeed', seed: 4 },
-      { id: 'r4', text: '学生错题集整理', action: 'openSeed', seed: 3 },
-      { id: 'r5', text: '期中考试试卷草稿评估', action: 'openSeed', seed: 6 },
-    ],
-  },
+  { items: [
+    { id: 'new', icon: 'homepage/207d51cc6e832a87', text: '新任务', action: 'newChat' },
+    { id: 'assistant', icon: 'homepage/716a3fc7af750f08', text: '助理 Linx', action: 'toast', toast: '助理 Linx 暂未接入此 Demo' },
+  ] },
+  { title: '项目', items: [
+    { id: 'p1', icon: 'homepage/9a8ab097098e4546', text: '移动端Demo尝试', action: 'openSeed', seed: 0 },
+    { id: 'p2', icon: 'homepage/9a8ab097098e4546', text: '苹果和谷歌合作的具体时间是…', action: 'openSeed', seed: 1 },
+  ] },
+  { title: '群聊', items: [
+    { id: 'g1', text: '灵犀技能列表按工作场景推荐说明', action: 'toast', toast: '群聊暂未接入此 Demo' },
+  ] },
+  { title: '历史任务', act: 'filter_mail', dynamic: true, items: [
+    { id: 'r1', text: '苹果和谷歌合作的具体时间是什么时候？', action: 'openSeed', seed: 0 },
+    { id: 'r2', text: '灵犀技能列表按工作场景推荐说明', action: 'openSeed', seed: 2 },
+    { id: 'r3', text: '期中考试试卷草稿评估', action: 'openSeed', seed: 4 },
+    { id: 'r4', text: '学生错题集整理', action: 'openSeed', seed: 3 },
+    { id: 'r5', text: '期中考试试卷草稿评估', action: 'openSeed', seed: 6 },
+  ] },
 ];
 
 // 首页项目卡片（文案取自设计稿）
@@ -45,7 +30,7 @@ const CARDS = [
 ];
 
 const ICON_DIR = 'assets/icons/';
-const iconSrc = (name) => ICON_DIR + name + '.svg';
+const iconSrc = (name) => name.startsWith('homepage/') ? 'assets/' + name + '.svg' : ICON_DIR + name + '.svg';
 
 // 种子会话（侧边栏项目/最近可点开），演示数据
 const SEEDS = [

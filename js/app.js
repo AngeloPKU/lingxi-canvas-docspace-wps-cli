@@ -415,6 +415,7 @@
     return {};
   }
   async function acceptExecution(message, title, currentDocument = requestDocument()) {
+    if (!previewId && !currentId && !$('#view-home').hidden) message.creationMode = window.HomepageUI?.getMode() || 'home';
     const position = documentPosition(currentDocument);
     if (!workspace && !previewId) {
       if (!currentId) { const s = { id: uid(), title, messages: [] }; sessions.unshift(s); currentId = s.id; }
@@ -540,7 +541,7 @@
       pill.querySelector('.sp-x').onclick = (e) => { e.stopPropagation(); homeSegments = homeSegments.filter((part) => part.t !== 'sel' || part.sel.id !== sg.sel.id); renderHomeFiles(); };
       selections.appendChild(pill);
     });
-    $('.mic-btn[data-send="home"]').innerHTML = homeFiles.length || $('#home-input').value.trim() ? DOCSPACE_INLINE_ICONS.arrow_up_tail_s : '<img src="assets/icons/microphone.svg" width="16" height="16" alt="">';
+    window.HomepageUI?.setCanSend(homeFiles.length || homeSegments.length || $('#home-input').value.trim());
   }
 
   function stageHomeDocument(doc, segments = [], onReady, confirmed = false) {
@@ -689,6 +690,7 @@
     if (name === 'chat' && currentSession()) $('#chat-title').textContent = currentSession().title;
     if (!previewId) Docspace.broadcastVisibility?.();
     renderMiniReply();
+    window.HomepageUI?.onView(name, currentSession());
   }
 
   /* ---------- 侧栏菜单渲染 ---------- */
@@ -2908,6 +2910,7 @@
 
   function setSending(v) {
     $$('.mic-btn').forEach((b) => { b.disabled = v || (b.dataset.send === 'chat' && !!currentSession()?.streaming); b.classList.toggle('listening', v); });
+    window.HomepageUI?.setBusy(v);
   }
 
   /* ---------- 会话管理 ---------- */
@@ -2916,6 +2919,7 @@
     return confirmConversationSwitch(null, () => {
     currentId = null;
     homeFiles = []; homeSegments = []; renderHomeFiles();
+    window.HomepageUI?.setMode('home');
     $('#feed').innerHTML = '';
     $('#status-text').textContent = '灵犀已就绪';
     showView('home');
@@ -2980,6 +2984,17 @@
     if (!preserveCanvas) syncCanvas();
     restoreScroll();
     scrollBottom();
+  }
+
+  function openHomeMode(mode) {
+    if (running || requestPending) { toast('任务进行中，请稍候'); return false; }
+    return confirmConversationSwitch(null, () => {
+      saveCanvasEdits();
+      if ($('.main').classList.contains('canvas-full')) setFullscreen(false);
+      currentId = null;
+      window.HomepageUI.setMode(mode);
+      showView('home'); renderMenu(); setSending(false);
+    });
   }
 
   /* ---------- 输入框 ---------- */
@@ -3060,12 +3075,12 @@
     initScrollFollowing();
     setInterval(() => $$('.execution-process').forEach(updateExecutionClock), 1000);
     renderMenu();
-    renderCards();
-    initTabs();
+    if (document.querySelector('#card-row')) renderCards();
+    if (document.querySelector('#tabs')) initTabs();
     bindInput($('#home-input'), 'home');
     bindInput($('#chat-input'), 'chat');
 
-    $('#btn-collapse').onclick = () => toast('原型演示：侧栏收起暂未接入');
+    $('#btn-collapse').onclick = () => window.HomepageUI?.toggleSecondary();
     $('#btn-share').onclick = () => toast('原型演示：分享暂未接入');
     $('#btn-space').onclick = () => showView('space');
     $('#btn-back-chat').onclick = () => showView(currentId ? 'chat' : 'home');
@@ -3286,11 +3301,11 @@
       },
     });
 
-    // 默认打开演示会话（含文档/演示/表格三条生成记录）
-    currentId = 'demo';
-    rebuildFeed();
+    window.HomepageUI.init({ onMode: openHomeMode, onDocspace: () => Docspace.open(), toast });
+    currentId = null;
     renderMenu();
-    showView('chat');
+    showView('home');
+    setSending(false);
     if (new URLSearchParams(location.search).get('view') === 'docspace') Docspace.open();
     const openDocumentId = new URLSearchParams(location.search).get('open');
     if (openDocumentId) Docspace.openPreview(openDocumentId);

@@ -62,6 +62,7 @@ async function pageFor(t, { key = true, delay = 500, stream = false } = {}) {
     await context.close(); assert.deepEqual(errors, [], 'No page runtime errors');
   });
   await page.goto(base); await page.waitForSelector('[data-menu-id="docspace"]');
+  await page.locator('.menu-item[data-session-id="demo"]').click();
   return { page, requests, errors, context };
 }
 const history = (page) => page.locator('.menu-item[data-session-id]').evaluateAll((nodes) => nodes.map((node) => node.dataset.sessionId));
