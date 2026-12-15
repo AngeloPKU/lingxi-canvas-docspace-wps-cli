@@ -205,3 +205,7 @@ button,textarea,input{font-family:inherit;}
 .standalone-preview .hp-workspace::after,.standalone-preview .hp-workspace-content>.main::after{display:none;}
 
 .hp-workspace-content{display:flex;flex:1;min-width:0;min-height:0;height:100%;overflow:hidden;border-radius:inherit;}
+
+/* Original visible balance (Figma 16:4072): MiSans Demibold, 13/20.
+   The bundled MiSans VF names Demibold at wght=450. */
+.hp-primary .hp-nav-item[data-nav="points"]>:last-child{font-size:var(--kd-font-size-sub-base);font-weight:450;letter-spacing:0;}
