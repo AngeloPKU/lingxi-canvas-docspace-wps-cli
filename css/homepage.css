@@ -209,3 +209,24 @@ button,textarea,input{font-family:inherit;}
 /* Original visible balance (Figma 16:4072): MiSans Demibold, 13/20.
    The bundled MiSans VF names Demibold at wght=450. */
 .hp-primary .hp-nav-item[data-nav="points"]>:last-child{font-size:var(--kd-font-size-sub-base);font-weight:450;letter-spacing:0;}
+
+
+/* Document-space tabs share the 44px window titlebar (Figma 76:7155).
+   The task-sidebar preference is retained while document space hides it. */
+.hp-docspace-tabs{display:none;}
+.docspace-mode #secondary-sidebar,.docspace-mode #btn-collapse{display:none;}
+.docspace-mode .hp-titlebar{padding-left:19px;gap:0;}
+.docspace-mode .hp-titlebar .traffic{flex:0 0 52px;gap:8px;}
+.docspace-mode .hp-docspace-tabs{position:relative;display:flex;flex:1;min-width:0;align-self:stretch;margin-left:21px;padding-left:17px;}
+.hp-docspace-tabs::before{content:"";position:absolute;left:0;top:11px;width:1px;height:20px;background:var(--kd-color-line-light);}
+.hp-docspace-tabs .ds-tabs{flex:1 1 auto;min-width:0;align-self:stretch;align-items:flex-start;gap:4px;padding:5px 0 6px;border-bottom:none;overflow-y:hidden;scrollbar-width:none;}
+.hp-docspace-tabs .ds-tabs::-webkit-scrollbar{display:none;}
+.hp-docspace-tabs .ds-tab{flex-basis:180px;border-radius:var(--kd-border-radius-extra-large);}
+.hp-docspace-tabs .ds-tab:not(.ds-tab-home):not(:last-child){margin-right:5px;}
+.hp-docspace-tabs .ds-tab::after{right:-5px;height:12px;top:10px;}
+.hp-docspace-tabs .ds-tab:last-child::after{display:none;}
+.hp-docspace-tabs .ds-tab-home{flex-basis:100px;margin-right:0;}
+.hp-docspace-tabs .ds-tab-select{gap:4px;line-height:var(--kd-font-line-height-base);}
+.hp-docspace-tabs .ds-tab-home .ds-tab-select{justify-content:flex-start;}
+.hp-docspace-tabs .ds-tab.active,.hp-docspace-tabs .ds-tab.active:hover{background:var(--kd-color-background-top);}
+.docspace-mode .hp-workspace-content>.main::after{border-left-width:0;}

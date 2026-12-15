@@ -34,6 +34,7 @@
   function setBusy(value) { busy = !!value; setCanSend(canSend); }
   function syncNav(view = lastView, session) {
     lastView = view;
+    $('.window').classList.toggle('docspace-mode', view === 'docspace');
     const creationMode = session?.messages?.find((message) => message.role === 'user')?.creationMode;
     const selected = view === 'docspace' ? 'docs' : view === 'chat' ? (['ppt', 'site', 'video'].includes(creationMode) ? creationMode : 'home') : ['ppt', 'site', 'video'].includes(mode) ? mode : 'home';
     $$('#primary-nav [data-nav]').forEach((button) => {
@@ -84,10 +85,10 @@
     const button = $('#hp-primary-toggle');
     button.setAttribute('aria-expanded', String(!compact));
     button.setAttribute('aria-label', compact ? '展开一级导航文字' : '收起一级导航文字');
-    button.title = compact ? '展开导航文字' : '收起导航文字';
     requestAnimationFrame(fitCharts);
   }
   function toggleSecondary() {
+    if (lastView === 'docspace') return;
     const root = $('.window'), hidden = !root.classList.contains('secondary-hidden');
     root.classList.toggle('secondary-hidden', hidden);
     $('#btn-collapse').setAttribute('aria-expanded', String(!hidden));
