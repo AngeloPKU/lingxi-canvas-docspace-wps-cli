@@ -102,7 +102,7 @@
     navTip.innerHTML = '<div class="kd-tooltip-content" id="hp-nav-tip-content" role="tooltip"><span class="hp-nav-tip-label"></span><div class="kd-tooltip-arrow"></div></div>';
     document.body.appendChild(navTip);
     origin = document.createComment('Shared home composer'); composer.before(origin);
-    const names = { home: '首页', ppt: 'PPT', site: '网站', video: '视频', extensions: '专家·技能·连接器', timer: '定时任务', channel: '频道', docs: '文档空间', gift: '福利', points: '智点', notifications: '通知', account: '个人与设置' };
+    const names = { home: '首页', ppt: 'PPT', site: '网站', video: '视频', extensions: '专家·技能·连接器', timer: '定时任务', channel: '频道', docs: '文档空间', gift: '福利', points: '智点', notifications: '消息', account: '我的' };
     $$('#primary-nav [data-nav]').forEach((button) => {
       const route = button.dataset.nav;
       button.setAttribute('aria-label', route === 'points' ? '智点 1500' : names[route]);

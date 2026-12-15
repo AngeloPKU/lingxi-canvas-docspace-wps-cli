@@ -230,3 +230,7 @@ button,textarea,input{font-family:inherit;}
 .hp-docspace-tabs .ds-tab-home .ds-tab-select{justify-content:flex-start;}
 .hp-docspace-tabs .ds-tab.active,.hp-docspace-tabs .ds-tab.active:hover{background:var(--kd-color-background-top);}
 .docspace-mode .hp-workspace-content>.main::after{border-left-width:0;}
+
+
+/* The avatar image and its clipping frame share a 24px circular viewport. */
+.hp-primary [data-nav="account"] .hp-f25,.hp-primary [data-nav="account"] .hp-f26{width:24px;height:24px;border-radius:var(--kd-border-radius-circle);overflow:hidden;}
