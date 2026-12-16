@@ -15,8 +15,9 @@ before(async()=>{
  browser=await chromium.launch({headless:true,...(process.env.CANVAS_BROWSER_PATH?{executablePath:process.env.CANVAS_BROWSER_PATH}:{})});
 });
 after(async()=>{await browser?.close();if(server)await new Promise(resolve=>server.close(resolve));});
-async function pageFor(t){
+async function pageFor(t,{navLocation='primary'}={}){
  const context=await browser.newContext({viewport:{width:1920,height:1080}});
+ if(navLocation!==null)await context.addInitScript(value=>localStorage.setItem('lingxi_homepage_creation_nav_secondary',value),navLocation==='secondary'?'on':'off');
  const page=await context.newPage(),errors=[],bad=[];page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400)bad.push(r.url());});
  await page.goto(base,{waitUntil:'networkidle'});await page.evaluate(()=>document.fonts.ready);
  t.after(async()=>{assert.deepEqual(errors,[]);assert.deepEqual(bad,[]);await context.close();});return page;
@@ -88,14 +89,22 @@ test('boundary handle follows pointer hover without retaining mouse focus',async
 });
 
 test('sending from a capability creates one discoverable session and preserves WPS generation', {timeout:90000},async t=>{
- const p=await pageFor(t),count=await p.locator('#menu [data-session-id]').count();
+ const p=await pageFor(t,{navLocation:null}),count=await p.locator('#menu [data-session-id]').count();
  await p.locator('[data-home-mode="ppt"]').click();await p.locator('#home-input').fill('生成PPT');await p.locator('#hp-home-send').click();
  await p.locator('#view-chat').waitFor({state:'visible'});
  assert.equal(await p.locator('#menu [data-session-id]').count(),count+1);
- assert.equal(await p.locator('#primary-nav [aria-current="page"]').getAttribute('data-nav'),'ppt');
+ assert.equal(await p.locator('#primary-nav [aria-current="page"]').getAttribute('data-nav'),'home');
+ assert.equal(await p.locator('#menu .hp-secondary-nav-item.active').count(),0);
+ assert.equal(await p.locator('#menu [data-nav][aria-current="page"]').count(),0);
+ assert.equal(await p.locator('#menu .menu-item.active').count(),1);
  const call=p.locator('#feed .wps-cli-call-row').last();await call.waitFor({state:'visible',timeout:45000});
  assert.match(await call.innerText(),/调用WPS原生能力.*导出图片/);
  await call.click();assert.equal(await p.locator('#canvas-panel').isVisible(),true);
+ await setSecondaryCreationNav(p,false);assert.equal(await p.locator('#primary-nav [data-nav="ppt"]').getAttribute('aria-current'),'page');
+ await setSecondaryCreationNav(p,true);assert.equal(await p.locator('#menu .hp-secondary-nav-item.active').count(),0);
+ assert.equal(await p.locator('#menu [data-nav][aria-current="page"]').count(),0);
+ assert.equal(await p.locator('#menu .menu-item.active').count(),1);
+ assert.equal(await p.locator('#menu [data-session-id]').count(),count+1);
  await p.locator('#feed .doc-card').last().waitFor({state:'visible',timeout:60000});
  assert.equal(await p.locator('#home-input').inputValue(),'');
  const history=p.locator('#menu [data-session-id]').first();assert.match(await history.innerText(),/生成PPT/);
@@ -203,5 +212,105 @@ test('original Main Section clips both panels and has no straight line across th
   const sidebar=await p.locator('#secondary-sidebar').evaluate(n=>({border:getComputedStyle(n).borderTopWidth,bg:getComputedStyle(n).backgroundColor}));
   assert.deepEqual(sidebar,{border:'0px',bg:'rgba(0, 0, 0, 0)'});
   assert.equal(await p.locator('.hp-nav-boundary').evaluate(n=>getComputedStyle(n,'::before').content),'none');
+ }
+});
+
+async function setSecondaryCreationNav(p, enabled) {
+ await p.locator('[data-nav="account"]').click();
+ const control=p.locator('#creation-tabs-secondary-switch');
+ if(await control.isChecked()!==enabled)await p.locator('label[for="creation-tabs-secondary-switch"]').click();
+ assert.equal(await control.isChecked(),enabled);
+ assert.equal(await control.locator('..').evaluate(n=>n.classList.contains('is-checked')),enabled);
+ await p.locator('#key-cancel').click();
+}
+
+test('secondary creation navigation defaults on and restores the original layout when disabled',async t=>{
+ const p=await pageFor(t,{navLocation:null});
+ assert.equal(await p.locator('#primary-nav [data-nav]').count(),9);
+ assert.deepEqual(await p.locator('#menu .menu-group.first>button').evaluateAll(ns=>ns.map(n=>n.dataset.menuId||n.dataset.nav)),['new','assistant','ppt','site','video']);
+ const positions=()=>p.locator('#primary-nav [data-nav]').evaluateAll(ns=>Object.fromEntries(ns.map(n=>[n.dataset.nav,n.getBoundingClientRect().y])));
+ let ys=await positions();assert.equal(ys.extensions-ys.home,38);
+ const icons=await p.locator('#menu [data-nav] img').evaluateAll(ns=>ns.map(n=>n.getAttribute('src')));
+ assert.deepEqual(icons,['assets/homepage/d9eb0fbaea38bd14.svg','assets/homepage/2d4c9ba03355a384.svg','assets/homepage/b4ae8d7576f4fdd5.svg']);
+ const output=path.join(root,'tests/.artifacts/homepage');fs.mkdirSync(output,{recursive:true});
+ await p.screenshot({path:path.join(output,'secondary-navigation-on.png')});
+ await p.locator('[data-nav="account"]').click();
+ const control=p.locator('#creation-tabs-secondary-switch');assert.equal(await control.isChecked(),true);
+ await p.locator('#key-mask .kd-modal').screenshot({path:path.join(output,'navigation-settings.png'),animations:'disabled'});
+ await control.focus();await p.keyboard.press('Space');assert.equal(await control.isChecked(),false);
+ await p.locator('#key-cancel').click();
+ assert.equal(await p.locator('#primary-nav [data-nav]').count(),12);assert.equal(await p.locator('#menu [data-nav]').count(),0);
+ ys=await positions();assert.equal(ys.ppt-ys.home,38);assert.equal(ys.extensions-ys.video,56);
+ for(const mode of ['ppt','site','video'])assert.equal(await p.locator('[data-nav="'+mode+'"]').count(),1);
+ await p.reload({waitUntil:'networkidle'});assert.equal(await p.locator('#primary-nav [data-nav="ppt"]').count(),1);
+ await setSecondaryCreationNav(p,true);await p.reload({waitUntil:'networkidle'});
+ assert.equal(await p.locator('#menu [data-nav="ppt"]').count(),1);assert.equal(await p.locator('#primary-nav [data-nav="ppt"]').count(),0);
+ await p.locator('[data-nav="docs"]').click();await setSecondaryCreationNav(p,false);
+ assert.equal(await p.locator('#view-docspace').isVisible(),true);assert.equal(await p.locator('#secondary-sidebar').isVisible(),false);assert.equal(await p.locator('#btn-collapse').isVisible(),false);
+ assert.equal(await p.locator('.hp-titlebar #ds-tabs').isVisible(),true);
+ await p.locator('[data-nav="home"]').click();assert.equal(await p.locator('#secondary-sidebar').isVisible(),true);
+});
+
+test('secondary creation tabs and home capsules share pages and preserve the draft across placement changes',async t=>{
+ const p=await pageFor(t,{navLocation:null}),count=await p.locator('#menu [data-session-id]').count();
+ await p.locator('#home-input').fill('切换导航位置时保留草稿');
+ await p.locator('#home-plus').click();await p.locator('[data-tool="upload"]').click();
+ await p.locator('#mock-file-list [data-file]').first().click();await p.locator('#mock-file-open').click();
+ const attached=await p.locator('#home-attachments').innerText();
+ for(const [mode,label]of [['ppt','制作PPT'],['site','网站开发'],['video','制作视频']]){
+  for(const entry of ['#menu [data-nav="'+mode+'"]','[data-home-mode="'+mode+'"]']){
+   await p.locator(entry).click();
+   assert.equal(await p.locator('#view-home').getAttribute('data-mode'),mode);
+   assert.equal(await p.locator('#hp-capability-text').textContent(),label);
+   assert.equal(await p.locator('#primary-nav [aria-current="page"]').getAttribute('data-nav'),'home');
+   assert.equal(await p.locator('#menu [data-nav="'+mode+'"]').getAttribute('aria-current'),'page');
+   assert.equal(await p.locator('#menu [data-menu-id="new"]').evaluate(n=>n.classList.contains('active')),false);
+   await setSecondaryCreationNav(p,false);
+   assert.equal(await p.locator('#view-home').getAttribute('data-mode'),mode);
+   assert.equal(await p.locator('#primary-nav [aria-current="page"]').getAttribute('data-nav'),mode);
+   await setSecondaryCreationNav(p,true);
+   assert.equal(await p.locator('#menu [data-nav="'+mode+'"]').getAttribute('aria-current'),'page');
+   assert.equal(await p.locator('#home-input').inputValue(),'切换导航位置时保留草稿');
+   assert.equal(await p.locator('#home-attachments').innerText(),attached);
+   assert.equal(await p.locator('#menu [data-session-id]').count(),count);
+   await p.locator('#hp-capability').click();
+   assert.equal(await p.locator('#menu [data-menu-id="new"]').evaluate(n=>n.classList.contains('active')),true);
+  }
+ }
+ await p.locator('#hp-primary-toggle').hover();await p.locator('#hp-primary-toggle').click();await p.waitForTimeout(230);
+ await p.locator('#menu [data-nav="ppt"]').hover();assert.equal(await p.locator('.hp-nav-tooltip').isVisible(),false);
+ await p.locator('#menu [data-nav="ppt"]').click();assert.equal(await p.locator('#view-home').getAttribute('data-mode'),'ppt');
+ assert.equal((await p.locator('#menu [data-nav="ppt"]').boundingBox()).height,36);
+});
+
+test('secondary creation pages yield highlighting to the active conversation after sending',async t=>{
+ const p=await pageFor(t,{navLocation:null});
+ await p.evaluate(()=>localStorage.setItem('lingxi_bailian_key','test-only-intercepted'));
+ await p.route('https://dashscope.aliyuncs.com/**',async route=>{
+  await new Promise(resolve=>setTimeout(resolve,500));
+  await route.fulfill({contentType:'application/json',body:JSON.stringify({choices:[{message:{content:'导航高亮模拟回复'},finish_reason:'stop'}]})});
+ });
+ const assertConversationSelected=async()=>{
+  assert.equal(await p.locator('#menu .hp-secondary-nav-item.active').count(),0);
+  assert.equal(await p.locator('#menu [data-nav][aria-current="page"]').count(),0);
+  assert.equal(await p.locator('#menu .menu-item.active').count(),1);
+  assert.equal(await p.locator('#menu [data-session-id]').first().evaluate(n=>n.classList.contains('active')),true);
+ };
+ for(const mode of ['ppt','site','video']){
+  const before=await p.locator('#menu [data-session-id]').count();
+  await p.locator('#menu [data-nav="'+mode+'"]').click();
+  assert.equal(await p.locator('#menu [data-nav="'+mode+'"]').getAttribute('aria-current'),'page');
+  await p.locator('#home-input').fill('你好');await p.locator('#hp-home-send').click();
+  await p.locator('#view-chat').waitFor({state:'visible'});
+  assert.equal(await p.locator('#menu [data-session-id]').count(),before+1);
+  await assertConversationSelected();
+  await p.waitForFunction(()=>!document.querySelector('.mic-btn[data-send="chat"]').disabled&&document.querySelector('#feed').textContent.includes('导航高亮模拟回复'));
+  await assertConversationSelected();
+  await setSecondaryCreationNav(p,false);
+  assert.equal(await p.locator('#primary-nav [data-nav="'+mode+'"]').getAttribute('aria-current'),'page');
+  await setSecondaryCreationNav(p,true);await assertConversationSelected();
+  await p.locator('#menu [data-nav="'+mode+'"]').click();
+  assert.equal(await p.locator('#menu [data-nav="'+mode+'"]').getAttribute('aria-current'),'page');
+  await p.locator('#menu [data-session-id]').first().click();await assertConversationSelected();
  }
 });

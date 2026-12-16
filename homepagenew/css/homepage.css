@@ -234,3 +234,11 @@ button,textarea,input{font-family:inherit;}
 
 /* The avatar image and its clipping frame share a 24px circular viewport. */
 .hp-primary [data-nav="account"] .hp-f25,.hp-primary [data-nav="account"] .hp-f26{width:24px;height:24px;border-radius:var(--kd-border-radius-circle);overflow:hidden;}
+
+
+/* Optional creation entries share the secondary sidebar's first navigation group. */
+.secondary-creation-nav #primary-nav .hp-f12{display:none;}
+.sidebar .hp-secondary-nav-item{width:100%;height:36px;min-height:36px;padding:0 8px;gap:8px;border-radius:var(--hp-radius-navigation);}
+.sidebar .hp-secondary-nav-item:hover{background:var(--kd-color-state-hover);}
+.sidebar .hp-secondary-nav-item:active,.sidebar .hp-secondary-nav-item.active{background:var(--kd-color-state-pressed);}
+.sidebar .hp-secondary-nav-item:focus-visible{outline:2px solid var(--kd-color-line-public);outline-offset:-2px;}

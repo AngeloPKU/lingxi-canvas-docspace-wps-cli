@@ -11,6 +11,11 @@
     site: { title: '网站开发', placeholder: '描述你想创建的网站，或添加参考资料', label: '网站开发' },
     video: { title: '制作视频', placeholder: '描述视频创意，或添加脚本、图片和片段', label: '制作视频' }
   };
+  const CREATION_MODES = ['ppt', 'site', 'video'];
+  const CREATION_NAV_STORE = 'lingxi_homepage_creation_nav_secondary';
+  let secondaryCreationTabs = true;
+  try { secondaryCreationTabs = localStorage.getItem(CREATION_NAV_STORE) !== 'off'; } catch (_) {}
+  let creationNav = [], navFocus = null, lastSession = null;
   let mode = 'home', initialized = false, busy = false, canSend = false, callbacks = {}, lastView = 'home';
   let composer, input, origin, navTip, tipAnchor;
   function hideNavTip() {
@@ -18,6 +23,7 @@
     tipAnchor?.removeAttribute('aria-describedby'); tipAnchor = null;
   }
   function showNavTip(button, text) {
+    if (!button.closest('#primary-nav')) return;
     if (!$('.window').classList.contains('primary-compact')
       && !['extensions', 'timer', 'docs', 'account'].includes(button.dataset.nav)) return;
     hideNavTip(); tipAnchor = button;
@@ -32,15 +38,48 @@
     if (button) button.disabled = busy || !canSend;
   }
   function setBusy(value) { busy = !!value; setCanSend(canSend); }
-  function syncNav(view = lastView, session) {
+  function syncNav(view = lastView, session = lastSession) {
     lastView = view;
+    lastSession = view === 'chat' ? session : null;
     $('.window').classList.toggle('docspace-mode', view === 'docspace');
     const creationMode = session?.messages?.find((message) => message.role === 'user')?.creationMode;
-    const selected = view === 'docspace' ? 'docs' : view === 'chat' ? (['ppt', 'site', 'video'].includes(creationMode) ? creationMode : 'home') : ['ppt', 'site', 'video'].includes(mode) ? mode : 'home';
-    $$('#primary-nav [data-nav]').forEach((button) => {
-      const active = button.dataset.nav === selected;
+    const selected = view === 'docspace' ? 'docs' : view === 'chat' ? (!secondaryCreationTabs && CREATION_MODES.includes(creationMode) ? creationMode : 'home') : CREATION_MODES.includes(mode) ? mode : 'home';
+    $$('#primary-nav [data-nav], #menu [data-nav]').forEach((button) => {
+      const active = button.dataset.nav === selected || (secondaryCreationTabs && button.dataset.nav === 'home' && CREATION_MODES.includes(selected));
       if (active) button.setAttribute('aria-current', 'page'); else button.removeAttribute('aria-current');
+      if (button.classList.contains('hp-secondary-nav-item')) button.classList.toggle('active', active);
     });
+    $('#menu [data-menu-id="new"]')?.classList.toggle('active', view === 'home' && (!secondaryCreationTabs || !CREATION_MODES.includes(mode)));
+  }
+  function beforeMenuRender() {
+    if (!initialized) return;
+    navFocus = creationNav.find(({ button }) => button === document.activeElement)?.button || null;
+    creationNav.forEach(({ button, anchor }) => {
+      if (button.parentNode !== anchor.parentNode) anchor.after(button);
+      button.classList.remove('menu-item', 'hp-secondary-nav-item', 'active');
+    });
+  }
+  function afterMenuRender(session = lastSession) {
+    if (!initialized) return;
+    const group = $('#menu .menu-group.first');
+    if (secondaryCreationTabs && group) creationNav.forEach(({ button }) => {
+      button.classList.add('menu-item', 'hp-secondary-nav-item');
+      group.appendChild(button);
+    });
+    syncNav(lastView, session);
+    if (navFocus?.isConnected) navFocus.focus({ preventScroll: true });
+    navFocus = null;
+  }
+  function setCreationNavPlacement(value, persist = false) {
+    hideNavTip();
+    beforeMenuRender();
+    secondaryCreationTabs = !!value;
+    $('.window').classList.toggle('secondary-creation-nav', secondaryCreationTabs);
+    const control = $('#creation-tabs-secondary-switch');
+    control.checked = secondaryCreationTabs;
+    control.closest('.kd-switch').classList.toggle('is-checked', secondaryCreationTabs);
+    if (persist) try { localStorage.setItem(CREATION_NAV_STORE, secondaryCreationTabs ? 'on' : 'off'); } catch (_) {}
+    afterMenuRender();
   }
   function fitCharts() {
     $$('.hp-chart-viewport').forEach((viewport) => {
@@ -97,6 +136,13 @@
   }
   function init(options) {
     callbacks = options;
+    creationNav = CREATION_MODES.map((route) => {
+      const button = $('#primary-nav [data-nav="' + route + '"]');
+      const anchor = document.createComment('Primary navigation: ' + route);
+      button.before(anchor);
+      return { button, anchor };
+    });
+    $('#creation-tabs-secondary-switch').addEventListener('change', (event) => setCreationNavPlacement(event.target.checked, true));
     composer = $('#hp-shared-composer'); input = $('#home-input');
     navTip = document.createElement('div'); navTip.className = 'kd-tooltip kd-tooltip-right hp-nav-tooltip'; navTip.hidden = true;
     navTip.innerHTML = '<div class="kd-tooltip-content" id="hp-nav-tip-content" role="tooltip"><span class="hp-nav-tip-label"></span><div class="kd-tooltip-arrow"></div></div>';
@@ -135,7 +181,8 @@
     new ResizeObserver(fitCharts).observe($('#view-home'));
     input.addEventListener('input', () => setCanSend(input.value.trim() || !$('#home-attachments').hidden || !$('#home-selection').hidden));
     setMode(mode);
+    setCreationNavPlacement(secondaryCreationTabs);
     setCanSend(input.value.trim());
   }
-  window.HomepageUI = { init, setMode, getMode: () => mode, onView: syncNav, setCanSend, setBusy, toggleSecondary };
+  window.HomepageUI = { init, setMode, getMode: () => mode, onView: syncNav, beforeMenuRender, afterMenuRender, setCanSend, setBusy, toggleSecondary };
 })();
