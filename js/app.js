@@ -695,6 +695,7 @@
 
   /* ---------- 侧栏菜单渲染 ---------- */
   function renderMenu() {
+    window.HomepageUI?.beforeMenuRender();
     const menu = $('#menu');
     menu.innerHTML = '';
 
@@ -728,6 +729,7 @@
     });
     $('[data-menu-id="docspace"]')?.classList.toggle('active', !$('#view-docspace').hidden);
     $('[data-menu-id="new"]')?.classList.toggle('active', !$('#view-home').hidden);
+    window.HomepageUI?.afterMenuRender(currentSession());
   }
 
   function sessionItem(s) {
